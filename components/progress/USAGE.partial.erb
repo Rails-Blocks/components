@@ -1,0 +1,25 @@
+<%# Basic Progress %>
+<%= render "shared/components/progress/progress", value: 60, aria_label: "Upload progress", classes: "max-w-sm" %>
+
+<%# Progress with Label %>
+<div class="w-full max-w-sm space-y-6">
+  <%= render "shared/components/progress/progress", value: 66, label: "Uploading files", id: "upload-progress" %>
+  <%= render "shared/components/progress/progress", value: 7.2, max: 10, label: "Storage", value_text: "7.2 GB of 10 GB" %>
+</div>
+
+<%# Progress Variants %>
+<div class="grid w-full max-w-2xl gap-x-10 gap-y-8 sm:grid-cols-2">
+  <div class="space-y-4">
+    <p class="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Sizes</p>
+    <%= render "shared/components/progress/progress", value: 40, label: "Small", size: :sm %>
+    <%= render "shared/components/progress/progress", value: 55, label: "Default" %>
+    <%= render "shared/components/progress/progress", value: 70, label: "Large", size: :lg %>
+  </div>
+
+  <div class="space-y-4">
+    <p class="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">Colors</p>
+    <%= render "shared/components/progress/progress", value: 90, label: "Tasks completed", variant: :success %>
+    <%= render "shared/components/progress/progress", value: 75, label: "Monthly quota", variant: :warning %>
+    <%= render "shared/components/progress/progress", value: 95, label: "Disk space", variant: :danger %>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+{
+  "component": "separator",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "separator/_separator.html.erb",
+      "relative_path": "_separator.html.erb",
+      "checksum": "c911caeb4959ae89eb84425b156a236229ea41efabc505fcafcf6e970981fa41"
+    }
+  ]
+}

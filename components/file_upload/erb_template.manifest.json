@@ -1,0 +1,11 @@
+{
+  "component": "file_upload",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "file_upload/_file_upload.html.erb",
+      "relative_path": "_file_upload.html.erb",
+      "checksum": "eff0c30c2fb6bec0584e677d8f41400a204f7dcccb0524a4c57a53a0302037bd"
+    }
+  ]
+}

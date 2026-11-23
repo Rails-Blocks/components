@@ -1,0 +1,36 @@
+{
+  "component": "message",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "message/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "bac597a2df26b825f48dfb251e73d860d41e8e7d988919b4eddbd81d6d7560e7"
+    },
+    {
+      "path": "message/component/typing_component.html.erb",
+      "relative_path": "component/typing_component.html.erb",
+      "checksum": "6d48d990d0196daf161ebb512e8d4ea822d892798a8e3fd43d3c0fbaac194c39"
+    },
+    {
+      "path": "message/component/menu_component.rb",
+      "relative_path": "component/menu_component.rb",
+      "checksum": "c92f1e5e9ad2eb69be2ff696d8b5ff109c07fc12a035f78b252c13518b5ce426"
+    },
+    {
+      "path": "message/component/typing_component.rb",
+      "relative_path": "component/typing_component.rb",
+      "checksum": "326787d6620c0a78a3af57220dbab22d16b37f06f6edd031972a5d594a7f411a"
+    },
+    {
+      "path": "message/component/menu_component.html.erb",
+      "relative_path": "component/menu_component.html.erb",
+      "checksum": "5ebf34a0245b482164501e793979329e9d3c5de32f4e8cf818f3d1388cdfa09b"
+    },
+    {
+      "path": "message/component.html.erb",
+      "relative_path": "component.html.erb",
+      "checksum": "fde8b9886da71a5e18222d5d8830019ec3a764b6ff52961bd5f814370fece856"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "component": "toggle",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "toggle/group_component.html.erb",
+      "relative_path": "group_component.html.erb",
+      "checksum": "295ad57b77c08ffea97a283587e048443feaa88ac48edc7497dd395b8fe535d6"
+    },
+    {
+      "path": "toggle/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "e62a4c402260a48e4a025e16136a5b02d177df97a327f6a9c79af9c6687fb4d0"
+    },
+    {
+      "path": "toggle/group_component.rb",
+      "relative_path": "group_component.rb",
+      "checksum": "4c70a9e983c60513a087bf363d7f2544562f66c7f19b0a35458e83fceebe0dac"
+    },
+    {
+      "path": "toggle/component.html.erb",
+      "relative_path": "component.html.erb",
+      "checksum": "2e591da88f753fa65aa0ee5674b0f340c9d0c5277a91683291ec093fe997f694"
+    }
+  ]
+}

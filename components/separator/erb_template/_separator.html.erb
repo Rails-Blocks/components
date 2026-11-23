@@ -1,0 +1,88 @@
+<%#
+  Separator
+  A horizontal rule, a vertical divider, or a line with a label. CSS only.
+
+    render "shared/components/separator/separator", classes: "my-4"
+    render "shared/components/separator/separator", orientation: :vertical, decorative: true, classes: "h-4"
+    render "shared/components/separator/separator", label: "or continue with"   (or pass the label as a block)
+
+  Optional locals:
+    - orientation: :horizontal (default, renders an <hr>) or :vertical (role="separator", stretches to its flex row)
+    - variant: :default, :strong, :dashed, :dotted or :fade
+    - label: text in the middle of a horizontal line. A block works too (pills, icons).
+    - align: label position, :center (default), :start or :end
+    - decorative: true hides the separator from assistive tech (aria-hidden)
+    - classes: extra classes: spacing (my-4), height (h-4), width (flex-1)…
+    - html: extra attributes (id, data, role, aria…). They override the defaults.
+%>
+<%
+  orientation = local_assigns[:orientation]&.to_sym.presence_in(%i[horizontal vertical]) || :horizontal
+  variant = local_assigns[:variant]&.to_sym.presence_in(%i[default strong dashed dotted fade]) || :default
+  align = local_assigns[:align]&.to_sym.presence_in(%i[center start end]) || :center
+  decorative = local_assigns.fetch(:decorative, false)
+  classes = local_assigns[:classes]
+  html = local_assigns.fetch(:html, {})
+  vertical = orientation == :vertical
+
+  # Without a block, a bare yield returns the page's layout content. Yielding a String reads the block when
+  # there is one, and an empty content_for key when there is not (a Symbol would always read content_for).
+  label = local_assigns[:label]
+  label = capture { yield("separator_label") }.presence || label unless vertical
+  labeled = !vertical && label.present?
+
+  horizontal_classes = {
+    default: "border-black/10 dark:border-white/10",
+    strong: "border-neutral-300 dark:border-neutral-600",
+    dashed: "border-dashed border-neutral-300 dark:border-neutral-600",
+    dotted: "border-t-2 border-dotted border-neutral-300 dark:border-neutral-600",
+    fade: "h-px border-0 bg-linear-to-r from-transparent via-black/20 to-transparent dark:via-white/25"
+  }
+  vertical_classes = {
+    default: "border-l border-black/10 dark:border-white/10",
+    strong: "border-l border-neutral-300 dark:border-neutral-600",
+    dashed: "border-l border-dashed border-neutral-300 dark:border-neutral-600",
+    dotted: "border-l-2 border-dotted border-neutral-300 dark:border-neutral-600",
+    fade: "w-px bg-linear-to-b from-transparent via-black/20 to-transparent dark:via-white/25"
+  }
+  # The lines on each side of the label, written out in full so Tailwind can find every class.
+  line_before_classes = {
+    default: "before:flex-1 before:border-t before:border-black/10 dark:before:border-white/10",
+    strong: "before:flex-1 before:border-t before:border-neutral-300 dark:before:border-neutral-600",
+    dashed: "before:flex-1 before:border-t before:border-dashed before:border-neutral-300 dark:before:border-neutral-600",
+    dotted: "before:flex-1 before:border-t-2 before:border-dotted before:border-neutral-300 dark:before:border-neutral-600",
+    fade: "before:h-px before:flex-1 before:bg-linear-to-r before:from-transparent before:to-black/20 dark:before:to-white/25"
+  }
+  line_after_classes = {
+    default: "after:flex-1 after:border-t after:border-black/10 dark:after:border-white/10",
+    strong: "after:flex-1 after:border-t after:border-neutral-300 dark:after:border-neutral-600",
+    dashed: "after:flex-1 after:border-t after:border-dashed after:border-neutral-300 dark:after:border-neutral-600",
+    dotted: "after:flex-1 after:border-t-2 after:border-dotted after:border-neutral-300 dark:after:border-neutral-600",
+    fade: "after:h-px after:flex-1 after:bg-linear-to-l after:from-transparent after:to-black/20 dark:after:to-white/25"
+  }
+
+  parts = if labeled
+    ["flex items-center gap-3 text-xs font-medium text-neutral-500 dark:text-neutral-400",
+     (line_before_classes[variant] unless align == :start),
+     (line_after_classes[variant] unless align == :end)]
+  elsif vertical
+    ["shrink-0 self-stretch", vertical_classes[variant]]
+  else
+    [horizontal_classes[variant]]
+  end
+
+  attributes = { class: [*parts, classes].compact_blank.join(" ") }
+  if decorative
+    attributes[:aria] = { hidden: "true" }
+  elsif vertical
+    attributes[:role] = "separator"
+    attributes[:aria] = { orientation: "vertical" }
+  end
+  attributes = attributes.deep_merge(html)
+%>
+<% if labeled %>
+  <%= tag.div(label, **attributes) %>
+<% elsif vertical %>
+  <%= tag.div(**attributes) %>
+<% else %>
+  <%= tag.hr(**attributes) %>
+<% end %>

@@ -1,0 +1,63 @@
+<%# Progress bar. Same options and markup as Progress::Component.
+
+    render "shared/components/progress/progress", value: 60, aria_label: "Upload progress", classes: "max-w-sm"
+    render "shared/components/progress/progress", value: 66, label: "Uploading files"
+    render "shared/components/progress/progress", value: 7.2, max: 10, label: "Storage", value_text: "7.2 GB of 10 GB"
+
+    Locals: value (required), max (100), label (visible label, linked with aria-labelledby),
+    aria_label (accessible name when there is no label), value_text (shown and used as aria-valuetext),
+    show_value (true), size (:sm / :md / :lg), variant (:default / :success / :warning / :danger),
+    id (the label gets "#{id}-label"), classes (outer element). %>
+<%
+  sizes = { sm: "h-1", md: "h-2", lg: "h-3" }
+  variants = {
+    default: { track: "bg-neutral-900/10 dark:bg-white/15", indicator: "bg-neutral-900 dark:bg-white" },
+    success: { track: "bg-green-500/15 dark:bg-green-400/20", indicator: "bg-green-500 dark:bg-green-400" },
+    warning: { track: "bg-amber-500/15 dark:bg-amber-400/20", indicator: "bg-amber-500 dark:bg-amber-400" },
+    danger: { track: "bg-red-500/15 dark:bg-red-400/20", indicator: "bg-red-500 dark:bg-red-400" }
+  }
+
+  value = local_assigns.fetch(:value)
+  max = local_assigns.fetch(:max, 100)
+  label = local_assigns[:label].presence
+  value_text = local_assigns[:value_text].presence
+  show_value = local_assigns.fetch(:show_value, true)
+  size = sizes.key?(local_assigns[:size].to_s.to_sym) ? local_assigns[:size].to_s.to_sym : :md
+  variant = variants.key?(local_assigns[:variant].to_s.to_sym) ? local_assigns[:variant].to_s.to_sym : :default
+  id = local_assigns[:id].presence || "progress-#{SecureRandom.hex(4)}"
+  classes = local_assigns[:classes]
+  label_id = "#{id}-label"
+
+  percentage = max.to_f.positive? ? (value.to_f / max * 100).clamp(0, 100).round(1) : 0
+  percentage = percentage.to_i if (percentage % 1).zero?
+  display_value = value_text || "#{percentage}%"
+
+  track_classes = ["#{sizes[size]} w-full overflow-hidden rounded-full", variants[variant][:track], (classes unless label)].compact.join(" ")
+  indicator_classes = "h-full transition-[width] duration-500 ease-out motion-reduce:transition-none #{variants[variant][:indicator]}"
+  aria = {
+    label: (local_assigns[:aria_label] unless label),
+    labelledby: (label_id if label),
+    valuenow: value,
+    valuemin: 0,
+    valuemax: max,
+    valuetext: value_text
+  }.compact
+%>
+<% bar = capture do %>
+  <%= tag.div(id: id, role: "progressbar", class: track_classes, aria: aria) do %>
+    <div class="<%= indicator_classes %>" style="width: <%= percentage %>%"></div>
+  <% end %>
+<% end %>
+<% if label %>
+  <div class="<%= classes %>">
+    <div class="mb-2 flex items-center justify-between gap-4 text-sm">
+      <span id="<%= label_id %>" class="font-medium text-neutral-900 dark:text-white"><%= label %></span>
+      <% if show_value %>
+        <span class="tabular-nums text-neutral-500 dark:text-neutral-400" aria-hidden="true"><%= display_value %></span>
+      <% end %>
+    </div>
+    <%= bar %>
+  </div>
+<% else %>
+  <%= bar %>
+<% end %>

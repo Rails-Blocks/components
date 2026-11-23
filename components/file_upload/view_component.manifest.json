@@ -1,0 +1,16 @@
+{
+  "component": "file_upload",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "file_upload/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "af01b55f1cef874fac9712dcd520069bb62d8b1cbc71449d5968d1f603213ad6"
+    },
+    {
+      "path": "file_upload/component.html.erb",
+      "relative_path": "component.html.erb",
+      "checksum": "673008f712e48f8a2a04c9b8601ca3e8d0942b7302fc18d816c13ddaec160b3e"
+    }
+  ]
+}

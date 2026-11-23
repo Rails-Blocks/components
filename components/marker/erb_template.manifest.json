@@ -1,0 +1,11 @@
+{
+  "component": "marker",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "marker/_marker.html.erb",
+      "relative_path": "_marker.html.erb",
+      "checksum": "8048656d286bee79ec3f4348bf688eb1012857d0beef4197ac49548117924a2d"
+    }
+  ]
+}

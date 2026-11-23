@@ -1,0 +1,46 @@
+<div class="flex w-full max-w-sm flex-col gap-5">
+<%# ── 1. Inline note with a decorative icon. %>
+<%= render Marker::Component.new(text: "Explored 4 files") do |marker| %>
+  <% marker.with_icon do %><svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.75" cy="7.75" r="5"></circle><path d="M15.25 15.25l-3.96-3.96"></path></svg><% end %>
+<% end %>
+
+<%# ── 2. Variants: :default, :separator and :border. %>
+<%= render Marker::Component.new(text: "A default marker for inline notes.") %>
+<%= render Marker::Component.new(text: "Today", variant: :separator) %>
+<%= render Marker::Component.new(text: "Conversation compacted", variant: :separator, align: :start) %>
+<%= render Marker::Component.new(text: "A border marker for row boundaries.", variant: :border) %>
+
+<%# ── 3. Progress markers: status: true announces them, shimmer: true animates the text. %>
+<%= render Marker::Component.new(text: "Thinking…", status: true, shimmer: true) %>
+<%= render Marker::Component.new(text: "Running tests", status: true) do |marker| %>
+  <% marker.with_icon do %><svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 animate-spin" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6.25" class="opacity-25"></circle><path d="M15.25 9A6.25 6.25 0 0 0 9 2.75"></path></svg><% end %>
+  <% marker.with_trailing do %><span class="text-xs tabular-nums text-neutral-400 dark:text-neutral-500">12 of 128</span><% end %>
+<% end %>
+
+<%# ── 4. Tinted icons carry the outcome; the text still says it. Rich text goes in the block. %>
+<%= render Marker::Component.new do |marker| %>
+  <% marker.with_icon do %><svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7.25"></circle><path d="M5.75 9.25l2.25 2.25 4.25-5"></path></svg><% end %>
+  128 tests passed on <span class="font-medium text-neutral-800 dark:text-neutral-200">fix/invoice-rounding</span>
+<% end %>
+
+<%# ── 5. Separator with an icon and a trailing button (a checkpoint). %>
+<%= render Marker::Component.new(text: "Worked for 42s", variant: :separator) do |marker| %>
+  <% marker.with_icon do %><svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 shrink-0" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7.25"></circle><path d="M9 4.75V9l2.75 2"></path></svg><% end %>
+  <% marker.with_trailing do %><button type="button" class="relative flex items-center justify-center rounded-md px-1.5 py-1 text-xs font-medium text-neutral-800 transition-colors duration-100 after:absolute after:-inset-2 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 dark:text-neutral-50 dark:hover:bg-neutral-600/50 dark:focus-visible:outline-neutral-200">Restore</button><% end %>
+<% end %>
+
+<%# ── 6. Link marker. %>
+<%= render Marker::Component.new(text: "View the pull request", href: "#") %>
+
+<%# ── 7. Expandable marker: details make it a disclosure button. Needs marker_controller.js. %>
+<%= render Marker::Component.new(text: "Explored 3 files") do |marker| %>
+  <% marker.with_icon do %><svg xmlns="http://www.w3.org/2000/svg" class="size-4 shrink-0" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.75" cy="7.75" r="5"></circle><path d="M15.25 15.25l-3.96-3.96"></path></svg><% end %>
+  <% marker.with_details do %>
+    <ul class="space-y-2">
+      <li class="truncate font-mono text-xs">app/models/invoice.rb</li>
+      <li class="truncate font-mono text-xs">app/models/concerns/billable.rb</li>
+      <li class="truncate font-mono text-xs">app/controllers/invoices_controller.rb</li>
+    </ul>
+  <% end %>
+<% end %>
+</div>

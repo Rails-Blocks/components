@@ -1,0 +1,101 @@
+<%= tag.article(**row_attributes) do %>
+  <% if show_author? %>
+    <p class="flex items-baseline gap-2 pb-1 text-xs <%= gutter_padding %>" data-slot="message-header">
+      <span class="font-medium text-neutral-900 dark:text-neutral-100"><%= @author %></span>
+      <% if header_time? && time_tag %><span class="text-neutral-500 dark:text-neutral-400"><%= time_tag %></span><% end %>
+    </p>
+  <% end %>
+
+  <%# The avatar sits next to the bubble (not the footer), on the bubble that carries the tail %>
+  <div class="<%= bubble_row_classes %>">
+    <% if gutter? %>
+      <% if show_avatar? && avatar_url.present? %>
+        <img data-slot="message-avatar" class="size-8 shrink-0 rounded-full object-cover outline -outline-offset-1 outline-black/10 dark:outline-white/10" src="<%= avatar_url %>" alt="" width="32" height="32" loading="lazy" decoding="async">
+      <% elsif show_avatar? %>
+        <span data-slot="message-avatar" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xs font-medium text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200" aria-hidden="true"><%= initials %></span>
+      <% else %>
+        <span class="w-8 shrink-0" aria-hidden="true"></span>
+      <% end %>
+    <% end %>
+
+    <div class="<%= content_classes %>" data-slot="message-content">
+      <%= tag.div(**bubble_attributes) do %>
+        <% if reply_to %>
+          <%= content_tag(quote_href ? :a : :div, href: quote_href, data: { slot: "message-quote" },
+                class: "relative mb-0.5 block overflow-hidden rounded-xl py-1.5 pr-2.5 pl-3.5 text-xs transition-colors duration-150 focus-visible:outline-2 #{quote_colors[:link]}") do %>
+            <span class="absolute inset-y-0 left-0 w-1 <%= quote_colors[:bar] %>" aria-hidden="true"></span>
+            <span class="sr-only">Replying to</span>
+            <span class="block font-medium <%= quote_colors[:author] %>"><%= reply_to[:author] %></span>
+            <span class="line-clamp-1 opacity-70"><%= reply_to[:text] %></span>
+          <% end %>
+        <% end %>
+        <% if attachment? %>
+          <div class="overflow-hidden rounded-xl" data-slot="message-attachment"><%= attachment %></div>
+        <% end %>
+        <% if author_name %><span class="sr-only"><%= author_name %>:</span><% end %>
+        <% if text.present? %>
+          <p class="<%= text_classes %> whitespace-pre-line" data-slot="message-text" data-message-slot="text"><%= text %></p>
+        <% elsif content? %>
+          <div class="<%= text_classes %>" data-slot="message-text" data-message-slot="text"><%= content %></div>
+        <% end %>
+        <% if svg_tail %>
+          <svg class="<%= svg_tail_classes %>" viewBox="<%= svg_tail[:view_box] %>" fill="currentColor" aria-hidden="true" data-slot="message-tail"><path d="<%= svg_tail[:d] %>"></path></svg>
+        <% end %>
+      <% end %>
+
+      <% if actions.any? %>
+        <div class="<%= toolbar_classes %>" data-slot="message-actions">
+          <% if actions.include?(:react) %>
+            <button type="button" class="<%= Message::Component::TOOL_CLASSES %>" aria-label="Add reaction" data-action="message#openReactions">
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"></circle><path d="M5.75 9.5a2.75 2.75 0 0 0 4.5 0"></path><path d="M6 6.25v.01"></path><path d="M10 6.25v.01"></path></svg>
+            </button>
+          <% end %>
+          <% if actions.include?(:reply) %>
+            <button type="button" class="<%= Message::Component::TOOL_CLASSES %>" aria-label="Reply" data-action="message#reply">
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.25 4.25 2.75 7.75l3.5 3.5"></path><path d="M2.75 7.75h6.5a4 4 0 0 1 4 4v.5"></path></svg>
+            </button>
+          <% end %>
+          <% if actions.include?(:menu) %>
+            <button type="button" class="<%= Message::Component::TOOL_CLASSES %>" aria-label="More actions" data-action="message#openMenu">
+              <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25"></circle><circle cx="8" cy="8" r="1.25"></circle><circle cx="12.5" cy="8" r="1.25"></circle></svg>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <% if show_reactions_container? %>
+    <div class="<%= reactions_classes %>" data-slot="message-reactions" data-message-target="reactions" data-message-hide-when-empty <%= "hidden" if reactions.empty? %>>
+      <% reactions.each do |reaction| %>
+        <button type="button" class="<%= Message::Component::PILL_CLASSES %>" aria-pressed="<%= reaction[:pressed] ? "true" : "false" %>" data-action="message#react" data-message-emoji-param="<%= reaction[:emoji] %>"<% if reaction[:label] %> aria-label="<%= reaction[:label] %>"<% end %>>
+          <span data-message-slot="emoji" class="inline-block"><%= reaction[:emoji] %></span>
+          <span data-message-slot="count"><%= reaction[:count] || 1 %></span>
+        </button>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if footer? %>
+    <% if status == :failed %>
+      <p class="flex items-center gap-1 pt-1 text-xs <%= gutter_padding %> text-red-600 dark:text-red-400" data-slot="message-footer">
+        <svg class="size-3.5 shrink-0" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 16.25C13.0041 16.25 16.25 13.004 16.25 9C16.25 4.996 13.0041 1.75 9 1.75C4.9959 1.75 1.75 4.996 1.75 9C1.75 13.004 4.9959 16.25 9 16.25Z"></path><path d="M9 5.431V9.5"></path><path d="M9 13.417C8.448 13.417 8 12.968 8 12.417C8 11.866 8.448 11.417 9 11.417C9.552 11.417 10 11.866 10 12.417C10 12.968 9.552 13.417 9 13.417Z" fill="currentColor" stroke="none"></path></svg>
+        <%= status_label %>
+        <button type="button" class="-my-1 rounded-md px-1 py-1 font-medium underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 dark:focus-visible:outline-red-400" data-action="message#act" data-message-name-param="retry">Try again</button>
+      </p>
+    <% else %>
+      <p class="flex items-center gap-1 pt-1 text-xs <%= gutter_padding %> text-neutral-500 dark:text-neutral-400" data-slot="message-footer" data-message-slot="status"<%= ' role="status"'.html_safe if status == :sending %>>
+        <% case status %>
+        <% when :sending %>
+          <svg class="size-3 animate-spin motion-reduce:animate-none" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" class="opacity-25"></circle><path d="M14.25 8A6.25 6.25 0 0 0 8 1.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+        <% when :delivered %>
+          <svg class="size-3.5" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.75 9.5 6.5 13.25 15.25 4.5"></polyline></svg>
+        <% when :read %>
+          <svg class="size-3.5 text-sky-600 dark:text-sky-400" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points=".75 9.5 4.5 14.25 12.5 4"></polyline><polyline points="8.506 13.308 9.25 14.25 17.25 4"></polyline></svg>
+        <% end %>
+        <%= status_label %>
+        <%= time_tag %>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

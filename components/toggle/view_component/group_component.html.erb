@@ -1,0 +1,9 @@
+<%= tag.div(**group_attributes) do %>
+  <% if segmented? %>
+    <span data-toggle-button-target="indicator" aria-hidden="true" class="<%= indicator_classes %>"></span>
+  <% end %>
+  <%= hidden_input if hidden_input? %>
+  <% items.each do |item| %>
+    <%= item %>
+  <% end %>
+<% end %>

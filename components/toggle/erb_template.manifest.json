@@ -1,0 +1,16 @@
+{
+  "component": "toggle",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "toggle/_toggle.html.erb",
+      "relative_path": "_toggle.html.erb",
+      "checksum": "e4f3c0699b1d7addf3eb242580b6c4e0e369b58c2a6df24547f95d445bc1d6c8"
+    },
+    {
+      "path": "toggle/_toggle_group.html.erb",
+      "relative_path": "_toggle_group.html.erb",
+      "checksum": "191ff4b5da7450f02a49e76decc3d71fd386fb500fab91385750c950a0072853"
+    }
+  ]
+}

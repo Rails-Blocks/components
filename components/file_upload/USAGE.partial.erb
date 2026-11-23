@@ -1,0 +1,54 @@
+<%# ── 1. Dropzone: drop several files or browse. Each file gets a row with a thumbnail, its size and a remove button. %>
+<%= render "shared/components/file_upload/file_upload",
+  name: "project[files]",
+  label: "Project files",
+  hint: "Any file type, as many as you need." %>
+
+<%# ── 2. Validation: up to three PDF, PNG or JPG files of 2 MB each. Validate again in your model. %>
+<%= render "shared/components/file_upload/file_upload",
+  name: "expense[receipts]",
+  label: "Receipts",
+  hint: "PDF, PNG or JPG. Up to 2 MB each.",
+  accept: "application/pdf,image/png,image/jpeg",
+  max_files: 3,
+  max_size: 2.megabytes %>
+
+<%# ── 3. Upload button for a single file. It turns into Replace once a file is chosen. %>
+<%= render "shared/components/file_upload/file_upload",
+  variant: :button,
+  name: "deal[contract]",
+  label: "Signed contract",
+  hint: "PDF, up to 10 MB.",
+  accept: ".pdf",
+  max_size: 10.megabytes %>
+
+<%# ── 4. Image grid with photos that are already attached. In your app: attachments: @listing.photos %>
+<%= render "shared/components/file_upload/file_upload",
+  variant: :images,
+  name: "listing[photos]",
+  label: "Listing photos",
+  hint: "JPG, PNG or WebP. Up to 8 MB each.",
+  max_files: 8,
+  max_size: 8.megabytes,
+  attachments: [
+    { name: "watch-front.jpg", signed_id: "watch-front-signed-id", url: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=320&h=320&fit=crop&auto=format&q=80" },
+    { name: "watch-detail.jpg", signed_id: "watch-detail-signed-id", url: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=320&h=320&fit=crop&auto=format&q=80" }
+  ] %>
+
+<%# ── 5. Avatar with the current photo. In your app: attachments: current_user.avatar %>
+<%= render "shared/components/file_upload/file_upload",
+  variant: :avatar,
+  name: "user[avatar]",
+  label: "Profile photo",
+  hint: "PNG, JPG, GIF or WebP. 2 MB max.",
+  accept: "image/png,image/jpeg,image/gif,image/webp",
+  max_size: 2.megabytes,
+  attachments: { name: "avatar.jpg", signed_id: "current-avatar-signed-id", url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop&crop=face&auto=format&q=80" } %>
+
+<%# ── 6. Active Storage direct uploads: each row shows its progress when the form submits, with Retry on errors. Use auto_upload: true instead to upload each file as soon as it is picked. %>
+<%= render "shared/components/file_upload/file_upload",
+  name: "launch[assets]",
+  label: "Launch assets",
+  max_size: 50.megabytes,
+  direct_upload: true,
+  attachments: [{ name: "press-kit.pdf", signed_id: "press-kit-signed-id", size: 2.4.megabytes }] %>

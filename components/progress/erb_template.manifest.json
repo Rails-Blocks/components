@@ -1,0 +1,11 @@
+{
+  "component": "progress",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "progress/_progress.html.erb",
+      "relative_path": "_progress.html.erb",
+      "checksum": "68afdcf83ddaf514b4152b0889d43b3cadc0daab206c36136309e6e172aafa21"
+    }
+  ]
+}

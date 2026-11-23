@@ -1,0 +1,320 @@
+<%#
+  Message — one message in a conversation: alignment, bubble corners, avatar, author, reply quote,
+  attachment, reactions, delivery status and the hover / press-and-hold actions.
+  Same options as Message::Component. Interactive features (actions, reactions) need the `message`
+  Stimulus controller on an ancestor, plus the message_menu partial rendered once inside it.
+
+  Optional locals:
+    - text: Plain message text (escaped, line breaks kept)
+    - body: Rich HTML for the bubble, e.g. from `capture do … end`. Used when text is blank
+    - attachment: HTML shown edge to edge above the text (image, file card, link preview…)
+    - direction: :incoming (default, start side) or :outgoing (end side, current user)
+    - variant: :solid, :muted, :tinted, :outline, :ghost (no bubble, e.g. AI replies) or :destructive.
+               Default :solid for outgoing, :muted for incoming
+    - tail: :corner (default, squared corner on the sender's side), :curved (SVG tail on the last bubble of a group),
+            :wedge (pointed SVG tail on the last bubble) or :none. Ghost messages have no tail; :outline falls back to :corner
+    - position: :single (default), :first, :middle or :last in a group from the same sender
+    - id: Message id. Sets id="message-<id>" and data-message-id (passed to events)
+    - author: Sender name. Shown above incoming :single/:first messages, read by screen readers, used by Reply
+    - avatar: Avatar URL. With avatar or initials the row reserves a gutter; the image shows on :single/:last
+    - initials: Fallback when there is no avatar image
+    - show_author: true / false to force the author line on or off
+    - time: Time or String. Shown in the header, or in the footer with the status
+    - status: :sending, :delivered, :read or :failed (outgoing messages)
+    - reply_to: Quote inside the bubble: { author:, text:, id: } or { author:, text:, href: }
+    - reactions: [{ emoji: "👍", count: 3, pressed: true, label: "…" }]
+    - actions: Hover toolbar + press and hold menu. true = [:react, :reply]; also :menu. Default false
+    - anchor: true to scroll this message near the top when appended to a thread (an AI prompt starting a turn)
+    - classes: Extra classes for the row
+    - bubble_classes: Extra classes for the bubble
+    - html: Extra attributes for the row
+
+  Styling hooks: the row has data-slot="message", data-direction, data-position and data-variant; its parts
+  have data-slot message-header, -avatar, -content, -bubble, -quote, -attachment, -text, -actions,
+  -reactions, -footer and -tail (the row also has data-tail), e.g. *:data-[slot=message-bubble]:rounded-3xl
+%>
+<%
+  # Bubble surfaces. Without a variant, outgoing messages are :solid and incoming ones :muted.
+  variants = {
+    solid: "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900",
+    muted: "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100",
+    tinted: "bg-red-50 text-neutral-900 dark:bg-red-950/60 dark:text-neutral-100",
+    outline: "border border-black/10 bg-white text-neutral-900 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-100",
+    ghost: "text-neutral-900 dark:text-neutral-100",
+    destructive: "bg-red-50 text-red-800 dark:bg-red-500/15 dark:text-red-200"
+  }
+
+  text = local_assigns[:text]
+  body = local_assigns[:body]
+  attachment = local_assigns[:attachment]
+  direction = local_assigns.fetch(:direction, :incoming).to_sym
+  position = local_assigns.fetch(:position, :single).to_sym
+  status = local_assigns[:status]&.to_sym
+  variant = (local_assigns[:variant] || (direction == :outgoing ? :solid : :muted)).to_sym
+  raise ArgumentError, "direction must be one of incoming, outgoing" unless %i[incoming outgoing].include?(direction)
+  raise ArgumentError, "variant must be one of #{variants.keys.join(', ')}" unless variants.key?(variant)
+  tail = local_assigns.fetch(:tail, :corner).to_sym
+  raise ArgumentError, "tail must be one of corner, curved, wedge, none" unless %i[corner curved wedge none].include?(tail)
+  raise ArgumentError, "position must be one of single, first, middle, last" unless %i[single first middle last].include?(position)
+  raise ArgumentError, "status must be one of sending, delivered, read, failed" if status && !%i[sending delivered read failed].include?(status)
+
+  message_id = local_assigns[:id]
+  author = local_assigns[:author]
+  avatar = local_assigns[:avatar]
+  show_author = local_assigns[:show_author]
+  time = local_assigns[:time]
+  reply_to = local_assigns[:reply_to]
+  reactions = Array(local_assigns[:reactions])
+  html = local_assigns.fetch(:html, {})
+
+  actions = case (raw_actions = local_assigns.fetch(:actions, false))
+            when true then %i[react reply]
+            when false, nil then []
+            else Array(raw_actions).map(&:to_sym)
+            end
+  unknown_actions = actions - %i[react reply menu]
+  raise ArgumentError, "unknown action(s): #{unknown_actions.join(', ')}. Use react, reply, menu" if unknown_actions.any?
+
+  ghost = variant == :ghost
+  outgoing = direction == :outgoing
+  interactive = actions.any?
+  author_name = author.presence || (outgoing ? "You" : nil)
+  gutter = avatar.present? || local_assigns[:initials].present?
+  show_avatar = gutter && %i[single last].include?(position)
+  initials = local_assigns[:initials].presence || author_name.to_s.split.map { |word| word[0] }.first(2).join.upcase
+  show_author = !outgoing && author.present? && %i[single first].include?(position) if show_author.nil?
+  header_time = show_author && status.nil?
+  footer = status.present? || (time.present? && !header_time)
+  status_label = { sending: "Sending…", delivered: "Delivered", read: "Read", failed: "Not delivered." }[status]
+
+  # Ghost messages have no tail; the outline border can't continue into an SVG tail, so it keeps the corner.
+  effective_tail = if ghost then :none
+                   elsif variant == :outline && %i[curved wedge].include?(tail) then :corner
+                   else tail
+                   end
+  # Room beside the bubble for the SVG tail.
+  tail_room = %i[curved wedge].include?(effective_tail)
+  # Lines the header and footer up with the bubble (avatar gutter w-8 + gap, plus the tail).
+  gutter_padding_incoming, gutter_padding_outgoing = { [true, true] => %w[pl-13 pr-13], [true, false] => %w[pl-10 pr-10],
+                                                       [false, true] => %w[pl-3 pr-3], [false, false] => ["", ""] }[[gutter, tail_room]]
+  gutter_padding = outgoing ? gutter_padding_outgoing : gutter_padding_incoming
+
+  time_tag = if time.blank?
+               nil
+             elsif time.respond_to?(:strftime)
+               tag.time(time.strftime("%-l:%M %p"), datetime: time.iso8601)
+             else
+               tag.span(time)
+             end
+
+  # Reply quote colors: one set for the dark :solid bubble, one for every light surface.
+  quote_href = reply_to && (reply_to[:href] || (reply_to[:id].present? ? "#message-#{reply_to[:id]}" : nil))
+  quote_colors = {
+    light: { link: "bg-black/5 hover:bg-black/10 focus-visible:outline-neutral-600 dark:bg-white/5 dark:hover:bg-white/10 dark:focus-visible:outline-neutral-200",
+             bar: "bg-sky-600 dark:bg-sky-400", author: "text-sky-700 dark:text-sky-300" },
+    solid: { link: "bg-white/10 hover:bg-white/15 focus-visible:outline-white dark:bg-neutral-900/5 dark:hover:bg-neutral-900/10 dark:focus-visible:outline-neutral-900",
+             bar: "bg-sky-400 dark:bg-sky-600", author: "text-sky-300 dark:text-sky-700" }
+  }[variant == :solid ? :solid : :light]
+
+  # Squared corners on the sender's side. The tail (bottom corner) sits on the last bubble of a group.
+  corners = {
+    incoming: { single: "rounded-bl-md", first: "rounded-bl-md", middle: "rounded-l-md", last: "rounded-l-md" },
+    outgoing: { single: "rounded-br-md", first: "rounded-br-md", middle: "rounded-r-md", last: "rounded-r-md" }
+  }[direction][position]
+  corner_classes = case effective_tail
+                   when :corner then corners
+                   when :curved, :wedge then nil # The SVG tail traces the rounded corner, so the bubble keeps it
+                   end
+
+  svg_tail = case effective_tail
+             when :curved
+               if %i[single last].include?(position)
+                 { view_box: "0 0 22 20", size: "h-5 w-[22px]", edge: "bottom-0", side: { incoming: "-left-1.5", outgoing: "-right-1.5 -scale-x-100" }, d: "M6 4C6 12 4.6 17 0 20C3.8 20.3 7.6 19.4 10.4 17.5C12.8 19.2 15.8 20 22 20A17 17 0 0 1 6 4Z" }
+               end
+             when :wedge
+               { view_box: "0 0 26 16", size: "h-4 w-[26px]", edge: "bottom-0", side: { incoming: "-left-2.5", outgoing: "-right-2.5 -scale-x-100" }, d: "M10 0C10 7 8 11 3 13.4C1 14.3 1.4 16 3.4 16H26A17 17 0 0 1 10 0Z" } if %i[single last].include?(position)
+             end
+  if svg_tail
+    tail_color = {
+      solid: "text-neutral-900 dark:text-white",
+      muted: "text-neutral-100 dark:text-neutral-800",
+      tinted: "text-red-50 dark:text-red-950/60",
+      destructive: "text-red-50 dark:text-red-500/15"
+    }[variant]
+    svg_tail_classes = ["absolute", svg_tail[:edge], svg_tail[:size], svg_tail[:side][direction], tail_color].join(" ")
+  end
+
+  # Same string as the menu partial's reaction template, so new pills match server-rendered ones.
+  # The ring is the color of the surface behind the thread, so pills look cut into the bubble edge.
+  pill_classes = "relative inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium " \
+                 "text-neutral-700 tabular-nums ring-3 ring-white after:absolute after:inset-x-0 after:-inset-y-2 " \
+                 "transition-[background-color,color] duration-150 ease-out hover:bg-neutral-200 focus-visible:outline-2 " \
+                 "focus-visible:outline-offset-2 focus-visible:outline-neutral-600 aria-pressed:bg-sky-100 aria-pressed:text-sky-800 " \
+                 "motion-reduce:transition-none dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-900 " \
+                 "dark:hover:bg-neutral-700 dark:focus-visible:outline-neutral-200 dark:aria-pressed:bg-sky-950 dark:aria-pressed:text-sky-200"
+  tool_classes = "flex size-7 items-center justify-center rounded-full text-neutral-500 transition-colors duration-100 " \
+                 "hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-1 " \
+                 "focus-visible:outline-neutral-600 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white " \
+                 "dark:focus-visible:outline-neutral-200"
+
+  row_data = {}
+  if interactive || reactions.any? || status == :failed
+    row_data[:message_target] = "item"
+    row_data[:message_id] = message_id if message_id.present?
+    row_data[:message_author] = author_name if author_name
+  end
+  row_data[:message_outgoing] = "" if outgoing
+  row_data[:message_anchor] = "" if local_assigns[:anchor]
+  row_data[:slot] = "message"
+  row_data[:direction] = direction
+  row_data[:position] = position
+  row_data[:variant] = variant
+  row_data[:tail] = effective_tail
+  row_attributes = html.merge(
+    id: html[:id] || (message_id.present? ? "message-#{message_id}" : nil),
+    class: [
+      "group/message flex scroll-mt-4 flex-col",
+      outgoing ? "items-end" : "items-start",
+      %i[single first].include?(position) ? "mt-2 first:mt-0" : nil, # a new sender gets more room
+      local_assigns[:classes], html[:class]
+    ].compact.join(" "),
+    data: row_data.merge(html[:data] || {})
+  )
+
+  bubble_attributes = {
+    class: [
+      "text-sm", ghost ? nil : "rounded-2xl p-1", corner_classes, svg_tail ? "relative" : nil, variants[variant],
+      interactive ? "pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]" : nil,
+      local_assigns[:bubble_classes]
+    ].compact.join(" "),
+    data: { slot: "message-bubble" }.merge(interactive ? { message_target: "bubble" } : {})
+  }
+  bubble_row_classes = [
+    "flex w-full items-end", outgoing ? "flex-row-reverse" : "flex-row",
+    tail_room && gutter ? "gap-5" : "gap-2",
+    if tail_room && !gutter
+      outgoing ? "pr-3" : "pl-3"
+    end
+  ].compact.join(" ")
+
+  # Ghost messages (AI replies) take the full width; bubbles stop at 80%.
+  content_classes = ghost ? "relative w-full min-w-0" : "relative max-w-[80%]"
+  text_classes = ["leading-relaxed text-pretty break-words", ghost ? nil : "px-2.5 py-1"].compact.join(" ")
+
+  # Ghost messages are full width: their actions sit underneath and stay visible.
+  toolbar_classes = if ghost
+                      "-ml-1.5 mt-1 flex items-center gap-0.5"
+                    else
+                      [
+                        "absolute top-1/2 flex -translate-y-1/2 items-center gap-0.5 opacity-0 transition-opacity duration-150 ease-out",
+                        "group-focus-within/message:opacity-100 group-hover/message:opacity-100 pointer-coarse:sr-only motion-reduce:transition-none",
+                        outgoing ? "right-full mr-1 flex-row-reverse" : "left-full ml-1"
+                      ].join(" ")
+                    end
+
+  reactions_incoming, reactions_outgoing = { [true, true] => %w[pl-15 pr-15], [true, false] => %w[pl-12 pr-12],
+                                             [false, true] => %w[pl-5 pr-5], [false, false] => %w[pl-2 pr-2] }[[gutter, tail_room]]
+  reactions_inset = outgoing ? "justify-end #{reactions_outgoing}" : reactions_incoming
+  reactions_classes = ["relative -mt-1.5 flex flex-wrap gap-1", reactions_inset].join(" ")
+%>
+<%= tag.article(**row_attributes) do %>
+  <% if show_author %>
+    <p class="flex items-baseline gap-2 pb-1 text-xs <%= gutter_padding %>" data-slot="message-header">
+      <span class="font-medium text-neutral-900 dark:text-neutral-100"><%= author %></span>
+      <% if header_time && time_tag %><span class="text-neutral-500 dark:text-neutral-400"><%= time_tag %></span><% end %>
+    </p>
+  <% end %>
+
+  <%# The avatar sits next to the bubble (not the footer), on the bubble that carries the tail %>
+  <div class="<%= bubble_row_classes %>">
+    <% if gutter %>
+      <% if show_avatar && avatar.present? %>
+        <img data-slot="message-avatar" class="size-8 shrink-0 rounded-full object-cover outline -outline-offset-1 outline-black/10 dark:outline-white/10" src="<%= avatar %>" alt="" width="32" height="32" loading="lazy" decoding="async">
+      <% elsif show_avatar %>
+        <span data-slot="message-avatar" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xs font-medium text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200" aria-hidden="true"><%= initials %></span>
+      <% else %>
+        <span class="w-8 shrink-0" aria-hidden="true"></span>
+      <% end %>
+    <% end %>
+
+    <div class="<%= content_classes %>" data-slot="message-content">
+      <%= tag.div(**bubble_attributes) do %>
+        <% if reply_to %>
+          <%= content_tag(quote_href ? :a : :div, href: quote_href, data: { slot: "message-quote" },
+                class: "relative mb-0.5 block overflow-hidden rounded-xl py-1.5 pr-2.5 pl-3.5 text-xs transition-colors duration-150 focus-visible:outline-2 #{quote_colors[:link]}") do %>
+            <span class="absolute inset-y-0 left-0 w-1 <%= quote_colors[:bar] %>" aria-hidden="true"></span>
+            <span class="sr-only">Replying to</span>
+            <span class="block font-medium <%= quote_colors[:author] %>"><%= reply_to[:author] %></span>
+            <span class="line-clamp-1 opacity-70"><%= reply_to[:text] %></span>
+          <% end %>
+        <% end %>
+        <% if attachment.present? %>
+          <div class="overflow-hidden rounded-xl" data-slot="message-attachment"><%= attachment %></div>
+        <% end %>
+        <% if author_name %><span class="sr-only"><%= author_name %>:</span><% end %>
+        <% if text.present? %>
+          <p class="<%= text_classes %> whitespace-pre-line" data-slot="message-text" data-message-slot="text"><%= text %></p>
+        <% elsif body.present? %>
+          <div class="<%= text_classes %>" data-slot="message-text" data-message-slot="text"><%= body %></div>
+        <% end %>
+        <% if svg_tail %>
+          <svg class="<%= svg_tail_classes %>" viewBox="<%= svg_tail[:view_box] %>" fill="currentColor" aria-hidden="true" data-slot="message-tail"><path d="<%= svg_tail[:d] %>"></path></svg>
+        <% end %>
+      <% end %>
+
+      <% if actions.any? %>
+        <div class="<%= toolbar_classes %>" data-slot="message-actions">
+          <% if actions.include?(:react) %>
+            <button type="button" class="<%= tool_classes %>" aria-label="Add reaction" data-action="message#openReactions">
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"></circle><path d="M5.75 9.5a2.75 2.75 0 0 0 4.5 0"></path><path d="M6 6.25v.01"></path><path d="M10 6.25v.01"></path></svg>
+            </button>
+          <% end %>
+          <% if actions.include?(:reply) %>
+            <button type="button" class="<%= tool_classes %>" aria-label="Reply" data-action="message#reply">
+              <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.25 4.25 2.75 7.75l3.5 3.5"></path><path d="M2.75 7.75h6.5a4 4 0 0 1 4 4v.5"></path></svg>
+            </button>
+          <% end %>
+          <% if actions.include?(:menu) %>
+            <button type="button" class="<%= tool_classes %>" aria-label="More actions" data-action="message#openMenu">
+              <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25"></circle><circle cx="8" cy="8" r="1.25"></circle><circle cx="12.5" cy="8" r="1.25"></circle></svg>
+            </button>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <% if interactive || reactions.any? %>
+    <div class="<%= reactions_classes %>" data-slot="message-reactions" data-message-target="reactions" data-message-hide-when-empty <%= "hidden" if reactions.empty? %>>
+      <% reactions.each do |reaction| %>
+        <button type="button" class="<%= pill_classes %>" aria-pressed="<%= reaction[:pressed] ? "true" : "false" %>" data-action="message#react" data-message-emoji-param="<%= reaction[:emoji] %>"<% if reaction[:label] %> aria-label="<%= reaction[:label] %>"<% end %>>
+          <span data-message-slot="emoji" class="inline-block"><%= reaction[:emoji] %></span>
+          <span data-message-slot="count"><%= reaction[:count] || 1 %></span>
+        </button>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if footer %>
+    <% if status == :failed %>
+      <p class="flex items-center gap-1 pt-1 text-xs <%= gutter_padding %> text-red-600 dark:text-red-400" data-slot="message-footer">
+        <svg class="size-3.5 shrink-0" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 16.25C13.0041 16.25 16.25 13.004 16.25 9C16.25 4.996 13.0041 1.75 9 1.75C4.9959 1.75 1.75 4.996 1.75 9C1.75 13.004 4.9959 16.25 9 16.25Z"></path><path d="M9 5.431V9.5"></path><path d="M9 13.417C8.448 13.417 8 12.968 8 12.417C8 11.866 8.448 11.417 9 11.417C9.552 11.417 10 11.866 10 12.417C10 12.968 9.552 13.417 9 13.417Z" fill="currentColor" stroke="none"></path></svg>
+        <%= status_label %>
+        <button type="button" class="-my-1 rounded-md px-1 py-1 font-medium underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-red-600 dark:focus-visible:outline-red-400" data-action="message#act" data-message-name-param="retry">Try again</button>
+      </p>
+    <% else %>
+      <p class="flex items-center gap-1 pt-1 text-xs <%= gutter_padding %> text-neutral-500 dark:text-neutral-400" data-slot="message-footer" data-message-slot="status"<%= ' role="status"'.html_safe if status == :sending %>>
+        <% case status %>
+        <% when :sending %>
+          <svg class="size-3 animate-spin motion-reduce:animate-none" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" class="opacity-25"></circle><path d="M14.25 8A6.25 6.25 0 0 0 8 1.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+        <% when :delivered %>
+          <svg class="size-3.5" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.75 9.5 6.5 13.25 15.25 4.5"></polyline></svg>
+        <% when :read %>
+          <svg class="size-3.5 text-sky-600 dark:text-sky-400" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points=".75 9.5 4.5 14.25 12.5 4"></polyline><polyline points="8.506 13.308 9.25 14.25 17.25 4"></polyline></svg>
+        <% end %>
+        <%= status_label %>
+        <%= time_tag %>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

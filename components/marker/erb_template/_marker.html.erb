@@ -1,0 +1,97 @@
+<%#
+  Marker
+  A small line between messages in a conversation: an inline note, a labeled separator or a bordered row.
+
+    render "shared/components/marker/marker", text: "Explored 4 files"
+    render "shared/components/marker/marker", text: "Today", variant: :separator
+    render "shared/components/marker/marker", text: "Thinking…", status: true, shimmer: true
+    render "shared/components/marker/marker", text: "Explored 4 files", icon: capture { ... }, details: capture { ... }
+
+  Optional locals:
+    - text: the marker text. A block works too (links, code, bold names).
+    - variant: :default (inline note), :separator (label between two lines) or :border (row with a bottom border)
+    - align: separator label position, :center (default), :start or :end
+    - status: true adds role="status" so progress markers are announced
+    - shimmer: true slides a shimmer across the text (CSS only, still for reduced motion)
+    - href: renders the marker as a link (default and border variants)
+    - icon: decorative icon HTML before the text. Size it size-4 (size-3.5 in separators) with aria-hidden="true".
+    - trailing: HTML after the text: a time, a counter or a small button (Restore, Retry)
+    - details: hidden HTML revealed by clicking the marker. Needs the marker Stimulus controller.
+    - open: whether the details start expanded
+    - classes: extra classes on the outer element
+    - html: extra attributes on the outer element (id, data, aria…). They override the defaults.
+%>
+<%
+  variant = local_assigns[:variant]&.to_sym.presence_in(%i[default separator border]) || :default
+  align = local_assigns[:align]&.to_sym.presence_in(%i[center start end]) || :center
+  status = local_assigns.fetch(:status, false)
+  shimmer = local_assigns.fetch(:shimmer, false)
+  href = local_assigns[:href]
+  open = local_assigns.fetch(:open, false)
+  icon = local_assigns[:icon]
+  trailing = local_assigns[:trailing]
+  details = local_assigns[:details]
+  classes = local_assigns[:classes]
+  html = local_assigns.fetch(:html, {})
+
+  # Without a block, a bare yield returns the page's layout content. Yielding a String reads the block when
+  # there is one, and an empty content_for key when there is not (a Symbol would always read content_for).
+  text = capture { yield("marker_text") }.presence || local_assigns[:text]
+
+  # Written out in full so Tailwind can find every class.
+  base_classes = "flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400"
+  border_classes = "border-b border-black/10 py-3 dark:border-white/10"
+  link_classes = "group -mx-2 rounded-md px-2 py-1.5 transition-colors duration-150 ease-out hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-white dark:focus-visible:outline-neutral-200"
+  separator_classes = "flex items-center gap-3 text-xs font-medium text-neutral-500 dark:text-neutral-400"
+  line_before_classes = "before:h-px before:flex-1 before:bg-black/10 dark:before:bg-white/10"
+  line_after_classes = "after:h-px after:flex-1 after:bg-black/10 dark:after:bg-white/10"
+  shimmer_classes = "bg-linear-to-r from-neutral-400 from-35% via-neutral-950 via-50% to-neutral-400 to-65% bg-[length:250%_100%] bg-[position:100%_0] bg-clip-text text-transparent motion-safe:animate-marker-shimmer dark:from-neutral-400 dark:from-40% dark:via-white dark:to-neutral-400 dark:to-60%"
+  trigger_classes = "group -mx-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-neutral-500 transition-colors duration-150 ease-out hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 aria-expanded:text-neutral-900 dark:text-neutral-400 dark:hover:text-white dark:focus-visible:outline-neutral-200 dark:aria-expanded:text-white"
+  details_classes = "ml-2 border-l border-black/10 py-2 pl-4 text-sm text-neutral-500 dark:border-white/10 dark:text-neutral-400"
+
+  text_tag = tag.span(text, class: (shimmer_classes if shimmer))
+  trailing_tag = tag.span(trailing, class: "ml-auto flex shrink-0 items-center") if trailing.present?
+
+  if details.present?
+    panel_id = html[:id] ? "#{html[:id]}-details" : "marker-details-#{SecureRandom.hex(4)}"
+  elsif variant == :separator
+    marker_classes = [separator_classes, (line_before_classes unless align == :start), (line_after_classes unless align == :end), classes]
+  else
+    marker_classes = [base_classes, (border_classes if variant == :border), (link_classes if href), classes]
+  end
+  attributes = { class: marker_classes&.compact_blank&.join(" ") }
+  attributes[:role] = "status" if status
+  attributes = attributes.deep_merge(html)
+%>
+<% if details.present? %>
+  <%= tag.div(**{ class: classes.presence, data: { controller: "marker", marker_open_value: open } }.merge(status ? { role: "status" } : {}).deep_merge(html)) do %>
+    <% trigger = capture do %>
+      <%= tag.button(type: "button", class: trigger_classes, aria: { expanded: open.to_s, controls: panel_id }, data: { marker_target: "trigger", action: "marker#toggle" }) do %>
+        <%= icon %>
+        <%= text_tag %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 shrink-0 transition-[rotate] duration-200 ease-out group-aria-expanded:rotate-90 motion-reduce:transition-none" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.75 3.75L12 9l-5.25 5.25"></path></svg>
+      <% end %>
+    <% end %>
+    <% if trailing_tag %>
+      <div class="flex items-center gap-2"><%= trigger %><%= trailing_tag %></div>
+    <% else %>
+      <%= trigger %>
+    <% end %>
+    <%= tag.div(id: panel_id, hidden: !open, class: "overflow-hidden", data: { marker_target: "panel" }) do %>
+      <div class="<%= details_classes %>"><%= details %></div>
+    <% end %>
+  <% end %>
+<% elsif variant == :separator %>
+  <%= tag.div(**attributes) do %>
+    <% label = tag.span(safe_join([icon, text_tag].compact_blank), class: "flex items-center gap-1.5") %>
+    <% if trailing.present? %>
+      <div class="flex items-center gap-1"><%= label %><%= trailing %></div>
+    <% else %>
+      <%= label %>
+    <% end %>
+  <% end %>
+<% elsif href %>
+  <%= link_to(href, **attributes) do %><%= icon %><%= text_tag %><%= trailing_tag %><% end %>
+<% else %>
+  <%= tag.div(**attributes) do %><%= icon %><%= text_tag %><%= trailing_tag %><% end %>
+<% end %>

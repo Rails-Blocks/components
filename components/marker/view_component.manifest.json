@@ -1,0 +1,11 @@
+{
+  "component": "marker",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "marker/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "131ab2a5de06f17a5aadbec43f4913d6933cfcee9d94401de0d1c5895a251937"
+    }
+  ]
+}

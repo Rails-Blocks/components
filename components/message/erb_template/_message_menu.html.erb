@@ -1,0 +1,87 @@
+<%#
+  Message menu — the reactions and actions menu shared by every message inside one `message`
+  controller, plus the template for new reaction pills. Render it once, inside the controller element.
+  Same options as Message::Component::MenuComponent.
+
+  Optional locals:
+    - reactions: Emoji and accessible label pairs, e.g. [["🔥", "Fire"], ["👀", "Eyes"]]
+                 Default: thumbs up, heart, laughing, surprised, thank you. false hides the emoji row (AI replies)
+    - actions: :reply (fills the composer's reply preview, dispatches message:reply),
+               :copy (copies the text, dispatches message:copy),
+               or { name:, label:, destructive: } (dispatches message:action with the name and message id).
+               Default [:reply, :copy]
+    - label: Accessible name of the menu (default "Message actions")
+%>
+<%
+  reactions = local_assigns.fetch(:reactions, [["👍", "Thumbs up"], ["❤️", "Heart"], ["😂", "Laughing"], ["😮", "Surprised"], ["🙏", "Thank you"]]) || []
+  label = local_assigns.fetch(:label, "Message actions")
+  actions = local_assigns.fetch(:actions, %i[reply copy]).map do |action|
+    case action
+    when :reply then { kind: :reply, label: "Reply" }
+    when :copy then { kind: :copy, label: "Copy" }
+    when Hash
+      raise ArgumentError, "custom menu actions need a name and a label" if action[:name].blank? || action[:label].blank?
+
+      { kind: :custom, name: action[:name].to_s, label: action[:label], destructive: action[:destructive] }
+    else
+      raise ArgumentError, "unknown menu action #{action.inspect}. Use reply, copy or { name:, label: }"
+    end
+  end
+
+  pill_classes = "relative inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium " \
+                 "text-neutral-700 tabular-nums ring-3 ring-white after:absolute after:inset-x-0 after:-inset-y-2 " \
+                 "transition-[background-color,color] duration-150 ease-out hover:bg-neutral-200 focus-visible:outline-2 " \
+                 "focus-visible:outline-offset-2 focus-visible:outline-neutral-600 aria-pressed:bg-sky-100 aria-pressed:text-sky-800 " \
+                 "motion-reduce:transition-none dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-900 " \
+                 "dark:hover:bg-neutral-700 dark:focus-visible:outline-neutral-200 dark:aria-pressed:bg-sky-950 dark:aria-pressed:text-sky-200"
+  item_classes = "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-neutral-100 " \
+                 "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-600 " \
+                 "dark:hover:bg-neutral-700 dark:focus-visible:outline-neutral-200"
+%>
+<%# Markup for reactions added by the controller. Slots: emoji, count. %>
+<template data-message-target="reactionTemplate">
+  <button type="button" class="<%= pill_classes %>" aria-pressed="true" data-action="message#react">
+    <span data-message-slot="emoji" class="inline-block"></span>
+    <span data-message-slot="count">1</span>
+  </button>
+</template>
+
+<%# A popover: no page dim, no scroll lock, closes on Escape or a click outside, follows its message while scrolling. %>
+<%# "reactions" (toolbar smiley): the emoji row above the bubble. "menu" (More, Shift+F10): reactions above, actions below. %>
+<%# "full" (press and hold on touch screens): the page dims and the bubble is lifted, like WhatsApp. %>
+<div popover="auto" role="dialog" class="group/menu fixed inset-0 m-0 size-full max-h-none max-w-none touch-none overflow-hidden border-0 bg-transparent p-0 text-inherit not-data-[mode=full]:pointer-events-none data-[mode=full]:bg-black/30 dark:data-[mode=full]:bg-black/60" aria-label="<%= label %>" data-message-target="menu">
+  <div class="pointer-events-auto absolute flex flex-col gap-2" data-message-target="menuPanel">
+    <% if reactions.any? %>
+      <div class="flex items-center gap-0.5 rounded-full border border-black/10 bg-white p-1 shadow-lg dark:border-white/10 dark:bg-neutral-800" role="group" aria-label="Reactions">
+      <% reactions.each do |emoji, emoji_label| %>
+        <button type="button" class="flex size-10 items-center justify-center rounded-full text-xl select-none hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-neutral-600 dark:hover:bg-neutral-700 dark:focus-visible:outline-neutral-200" aria-label="React with <%= emoji_label %>" data-action="message#react" data-message-emoji-param="<%= emoji %>"><%= emoji %></button>
+      <% end %>
+      </div>
+    <% end %>
+
+    <div class="max-h-[40vh] overflow-hidden group-data-[mode=reactions]/menu:hidden" data-message-target="menuPreview"></div>
+
+    <% if actions.any? %>
+      <div class="w-52 rounded-xl border border-black/10 bg-white p-1 shadow-lg group-data-[mode=reactions]/menu:hidden dark:border-white/10 dark:bg-neutral-800" role="group" aria-label="Actions">
+        <% actions.each do |action| %>
+          <% case action[:kind] %>
+          <% when :reply %>
+            <button type="button" class="<%= item_classes %> text-neutral-900 dark:text-neutral-100" data-action="message#reply">
+              <%= action[:label] %>
+              <svg class="size-4 text-neutral-500 dark:text-neutral-400" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.25 4.25 2.75 7.75l3.5 3.5"></path><path d="M2.75 7.75h6.5a4 4 0 0 1 4 4v.5"></path></svg>
+            </button>
+          <% when :copy %>
+            <button type="button" class="<%= item_classes %> text-neutral-900 dark:text-neutral-100" data-action="message#copy">
+              <%= action[:label] %>
+              <svg class="size-4 text-neutral-500 dark:text-neutral-400" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.25 5.75H13.75C14.8546 5.75 15.75 6.6454 15.75 7.75V13.75C15.75 14.8546 14.8546 15.75 13.75 15.75H7.75C6.6454 15.75 5.75 14.8546 5.75 13.75V12.25"></path><path d="M10.25 2.25H4.25C3.14543 2.25 2.25 3.14543 2.25 4.25V10.25C2.25 11.3546 3.14543 12.25 4.25 12.25H10.25C11.3546 12.25 12.25 11.3546 12.25 10.25V4.25C12.25 3.14543 11.3546 2.25 10.25 2.25Z"></path></svg>
+            </button>
+          <% else %>
+            <button type="button" class="<%= item_classes %> <%= action[:destructive] ? "text-red-600 dark:text-red-400" : "text-neutral-900 dark:text-neutral-100" %>" data-action="message#act" data-message-name-param="<%= action[:name] %>">
+              <%= action[:label] %>
+            </button>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

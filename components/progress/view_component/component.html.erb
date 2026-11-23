@@ -1,0 +1,18 @@
+<% bar = capture do %>
+  <%= tag.div(**bar_attributes) do %>
+    <div class="<%= indicator_classes %>" style="width: <%= percentage %>%"></div>
+  <% end %>
+<% end %>
+<% if label? %>
+  <div class="<%= @classes %>">
+    <div class="mb-2 flex items-center justify-between gap-4 text-sm">
+      <span id="<%= label_id %>" class="font-medium text-neutral-900 dark:text-white"><%= @label %></span>
+      <% if @show_value %>
+        <span class="tabular-nums text-neutral-500 dark:text-neutral-400" aria-hidden="true"><%= display_value %></span>
+      <% end %>
+    </div>
+    <%= bar %>
+  </div>
+<% else %>
+  <%= bar %>
+<% end %>

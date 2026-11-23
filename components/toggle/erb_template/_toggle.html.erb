@@ -1,0 +1,115 @@
+<%# Toggle (requires toggle_button_controller.js). Same options and markup as Toggle::Component.
+
+    render "shared/components/toggle/toggle", label: "Bold", content: bold_icon   (or pass the icon as a block)
+    render "shared/components/toggle/toggle", pressed: true, variant: :outline, name: "watch", content: "Watch"
+
+    A two-state button: the state lives in aria-pressed, so style the content with
+    group-aria-pressed/toggle: variants. With name:, a hidden input submits "1" or "0".
+
+    Locals: label (aria-label; required for icon-only toggles), pressed (false), variant (:ghost / :outline),
+    size (:sm / :md / :lg), icon_only (true when a label is given), value, name, disabled, classes,
+    html (extra attributes: id, data, aria…), content (or pass a block).
+    For groups, use shared/components/toggle/toggle_group: it renders its items with this partial. %>
+<%
+  group_item = local_assigns.fetch(:group_item, false)
+  radio = group_item && local_assigns.fetch(:radio, false)
+
+  pick = lambda do |option, given, allowed|
+    symbol = given.to_s.to_sym
+    raise ArgumentError, "#{option} must be one of #{allowed.join(', ')}" unless allowed.include?(symbol)
+
+    symbol
+  end
+  variant = pick.call(:variant, local_assigns.fetch(:variant, :ghost), group_item ? %i[ghost outline segmented] : %i[ghost outline])
+  size = pick.call(:size, local_assigns.fetch(:size, :md), %i[sm md lg])
+  name = local_assigns[:name]
+  raise ArgumentError, "name is for standalone toggles; pass name: to the toggle group instead" if name && group_item
+
+  label = local_assigns[:label].presence
+  pressed = local_assigns.fetch(:pressed, false) ? true : false
+  icon_only = local_assigns[:icon_only].nil? ? !label.nil? : local_assigns[:icon_only]
+  value = local_assigns[:value]
+  disabled = local_assigns.fetch(:disabled, false)
+  classes = local_assigns[:classes]
+  html = local_assigns.fetch(:html, {})
+
+  base = "group/toggle inline-flex shrink-0 items-center justify-center whitespace-nowrap transition duration-150 ease-out select-none " \
+         "disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 " \
+         "focus-visible:outline-neutral-600 dark:focus-visible:outline-neutral-200"
+
+  # Windows High Contrast replaces background colors, which would hide the pressed state.
+  # State classes come in pairs: aria-pressed for toggles, aria-checked for the radios of a required single-select group.
+  forced_colors_bg = "forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText] " \
+                     "forced-colors:aria-pressed:forced-color-adjust-none forced-colors:aria-checked:bg-[Highlight] " \
+                     "forced-colors:aria-checked:text-[HighlightText] forced-colors:aria-checked:forced-color-adjust-none"
+
+  variant_classes = {
+    ghost: "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 aria-pressed:bg-neutral-200/80 aria-pressed:text-neutral-950 " \
+           "aria-checked:bg-neutral-200/80 aria-checked:text-neutral-950 " \
+           "dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-neutral-100 dark:aria-pressed:bg-white/15 dark:aria-pressed:text-white " \
+           "dark:aria-checked:bg-white/15 dark:aria-checked:text-white #{forced_colors_bg}",
+    outline: "border border-black/10 bg-white text-neutral-600 shadow-xs hover:bg-neutral-50 hover:text-neutral-900 " \
+             "aria-pressed:border-black/15 aria-pressed:bg-neutral-100 aria-pressed:text-neutral-950 aria-pressed:shadow-none aria-pressed:inset-shadow-xs " \
+             "aria-checked:border-black/15 aria-checked:bg-neutral-100 aria-checked:text-neutral-950 aria-checked:shadow-none aria-checked:inset-shadow-xs " \
+             "dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700/60 dark:hover:text-neutral-100 " \
+             "dark:aria-pressed:border-white/20 dark:aria-pressed:bg-neutral-600 dark:aria-pressed:text-white " \
+             "dark:aria-checked:border-white/20 dark:aria-checked:bg-neutral-600 dark:aria-checked:text-white #{forced_colors_bg}",
+    # Segmented items sit on the sliding indicator of a toggle group; they are never standalone.
+    segmented: "relative font-medium text-neutral-500 hover:text-neutral-900 aria-pressed:text-neutral-950 aria-checked:text-neutral-950 " \
+               "dark:text-neutral-400 dark:hover:text-neutral-100 dark:aria-pressed:text-white dark:aria-checked:text-white " \
+               "forced-colors:aria-pressed:text-[HighlightText] forced-colors:aria-pressed:forced-color-adjust-none " \
+               "forced-colors:aria-checked:text-[HighlightText] forced-colors:aria-checked:forced-color-adjust-none"
+  }
+
+  # Icons without a size class get one that matches the toggle size.
+  size_classes = {
+    icon: {
+      sm: "relative size-8 rounded-md after:absolute after:inset-x-0 after:-inset-y-1 [&_svg:not([class*='size-'])]:size-3.5",
+      md: "size-9 rounded-lg [&_svg:not([class*='size-'])]:size-4",
+      lg: "size-11 rounded-xl [&_svg:not([class*='size-'])]:size-5"
+    },
+    text: {
+      sm: "relative h-8 gap-1.5 rounded-md px-2.5 text-sm font-medium after:absolute after:inset-x-0 after:-inset-y-1 [&_svg:not([class*='size-'])]:size-3.5",
+      md: "h-9 gap-1.5 rounded-lg px-3 text-sm font-medium [&_svg:not([class*='size-'])]:size-4",
+      lg: "h-11 gap-2 rounded-xl px-4 text-base font-medium [&_svg:not([class*='size-'])]:size-5"
+    },
+    segmented_icon: {
+      sm: "h-7 w-8 rounded-md [&_svg:not([class*='size-'])]:size-3.5",
+      md: "h-8 w-10 rounded-lg after:absolute after:inset-x-0 after:-inset-y-1 [&_svg:not([class*='size-'])]:size-4",
+      lg: "h-10 w-12 rounded-lg [&_svg:not([class*='size-'])]:size-5"
+    },
+    segmented_text: {
+      sm: "h-7 gap-1 rounded-md px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+      md: "h-8 gap-1.5 rounded-lg px-3 text-sm after:absolute after:inset-x-0 after:-inset-y-1 [&_svg:not([class*='size-'])]:size-4",
+      lg: "h-10 gap-1.5 rounded-lg px-4 text-sm [&_svg:not([class*='size-'])]:size-4"
+    }
+  }
+  shape = icon_only ? "icon" : "text"
+  shape = "segmented_#{shape}" if variant == :segmented
+
+  data = { action: "toggle-button#toggle" }
+  if group_item
+    data[:toggle_button_target] = "item"
+  else
+    data[:controller] = "toggle-button"
+  end
+  extra_data = (html[:data] || {}).dup
+  # Extra actions run after the toggle, they don't replace it.
+  data[:action] = [data[:action], extra_data.delete(:action)].compact.join(" ")
+
+  # Radios (items of a required single-select group) use aria-checked; every other toggle aria-pressed.
+  state_attribute = radio ? :checked : :pressed
+  attributes = html.merge(
+    type: "button",
+    value: value,
+    disabled: disabled || nil,
+    class: [base, variant_classes[variant], size_classes.fetch(shape.to_sym).fetch(size), classes, html[:class]].compact.join(" "),
+    role: (radio ? "radio" : nil),
+    aria: { label: label, state_attribute => pressed.to_s }.compact.merge(html[:aria] || {}),
+    data: data.merge(extra_data)
+  ).compact
+
+  # A content: local wins: a partial rendered without a block would otherwise yield the page's layout content.
+  content = local_assigns.key?(:content) ? local_assigns[:content] : capture { yield }
+%>
+<%= tag.button(**attributes) do %><%= content %><%= hidden_field_tag(name, pressed ? "1" : "0", id: nil, autocomplete: "off", data: { toggle_button_target: "input" }) if name %><% end %>

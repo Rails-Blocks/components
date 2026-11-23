@@ -1,0 +1,11 @@
+{
+  "component": "separator",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "separator/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "401060346a1e044219cd56bf17ce9685c71cdbc2db30a7b1c5ae3ebe260c45ce"
+    }
+  ]
+}

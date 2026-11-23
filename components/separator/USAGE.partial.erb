@@ -1,0 +1,45 @@
+<div class="flex w-full max-w-md flex-col gap-8">
+<%# ── 1. Horizontal separator: an <hr> between two blocks of content. Add spacing with classes:. %>
+<div>
+  <p class="text-sm text-neutral-700 dark:text-neutral-200">Copy-paste UI components for Ruby on Rails.</p>
+  <%= render "shared/components/separator/separator", classes: "my-4" %>
+  <p class="text-sm text-neutral-700 dark:text-neutral-200">Built with Tailwind CSS and Stimulus.</p>
+</div>
+
+<%# ── 2. Vertical separators: they stretch to the height of their flex row. Use decorative: true between
+     inline links or text, and a fixed height (h-4) when the row is taller than the text. %>
+<div class="flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
+  <span>Olivia Martin</span>
+  <%= render "shared/components/separator/separator", orientation: :vertical, decorative: true, classes: "h-4" %>
+  <span>Nov 9, 2026</span>
+  <%= render "shared/components/separator/separator", orientation: :vertical, decorative: true, classes: "h-4" %>
+  <span>6 min read</span>
+</div>
+
+<%# ── 3. Labeled separators: a label in the middle, at the start or at the end of the line. %>
+<%= render "shared/components/separator/separator", label: "or continue with" %>
+<%= render "shared/components/separator/separator", label: "Account settings", align: :start %>
+<%= render "shared/components/separator/separator", label: "3 results", align: :end %>
+
+<%# ── 4. Rich labels: pass a block for pills, icons or links. %>
+<%= render "shared/components/separator/separator" do %>
+  <span class="rounded-full border border-black/10 bg-white px-2.5 py-0.5 text-xs font-medium text-neutral-600 shadow-xs dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300">Step 2 of 4</span>
+<% end %>
+
+<%# ── 5. Variants: :default, :strong, :dashed, :dotted and :fade. They work horizontal, vertical and labeled. %>
+<%= render "shared/components/separator/separator", variant: :strong %>
+<%= render "shared/components/separator/separator", variant: :dashed %>
+<%= render "shared/components/separator/separator", variant: :dotted %>
+<%= render "shared/components/separator/separator", variant: :fade %>
+<%= render "shared/components/separator/separator", variant: :fade, label: "or continue with" %>
+
+<%# ── 6. Date separator: a labeled separator that is announced as one, through html:. %>
+<%= render "shared/components/separator/separator", label: "Today", html: { role: "separator", aria: { label: "Today" } } %>
+
+<%# ── 7. Full-bleed separator inside a padded card: negative margins cancel the padding. %>
+<div class="rounded-xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-neutral-800">
+  <p class="text-sm text-neutral-700 dark:text-neutral-200">Welcome back</p>
+  <%= render "shared/components/separator/separator", classes: "-mx-6 my-4" %>
+  <p class="text-sm text-neutral-500 dark:text-neutral-400">New here? Create an account.</p>
+</div>
+</div>

@@ -1,0 +1,64 @@
+<% bold_icon = capture do %><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.25 2.75h4.5a3 3 0 0 1 0 6h-4.5v-6Z"></path><path d="M5.25 8.75h5.5a3.25 3.25 0 0 1 0 6.5h-5.5v-6.5Z"></path></svg><% end %>
+<% italic_icon = capture do %><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.75 2.75h5.5"></path><path d="M4.75 15.25h5.5"></path><path d="M10.5 2.75l-3 12.5"></path></svg><% end %>
+<% align_left_icon = capture do %><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 4.25h12.5"></path><path d="M2.75 9h7.5"></path><path d="M2.75 13.75h10.5"></path></svg><% end %>
+<% align_center_icon = capture do %><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 4.25h12.5"></path><path d="M5.25 9h7.5"></path><path d="M3.75 13.75h10.5"></path></svg><% end %>
+<% align_right_icon = capture do %><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 4.25h12.5"></path><path d="M7.75 9h7.5"></path><path d="M4.75 13.75h10.5"></path></svg><% end %>
+<div class="flex flex-col items-start gap-6">
+<%# ── 1. Icon-only toggle: `label:` is the accessible name and makes the button square. Pass the icon as a block or content:. %>
+<%= render "shared/components/toggle/toggle", label: "Bold", content: bold_icon %>
+
+<%# ── 2. Text toggle, bordered, pressed on the server. Style content with `group-aria-pressed/toggle:`.
+     With a model: pressed: current_user.favorited?(@post) %>
+<%= render "shared/components/toggle/toggle", variant: :outline, pressed: true do %>
+  <svg xmlns="http://www.w3.org/2000/svg" class="size-4 group-aria-pressed/toggle:fill-current" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.25l2.04 4.14 4.57.66-3.3 3.22.78 4.55L9 12.67l-4.09 2.15.78-4.55-3.3-3.22 4.57-.66L9 2.25Z"></path></svg>
+  Favorite
+<% end %>
+
+<%# ── 3. Sizes: :sm (32px, 40px tall hit area), :md (36px, default), :lg (44px, touch). %>
+<div class="flex items-center gap-2">
+  <%= render "shared/components/toggle/toggle", label: "Italic", size: :sm, content: italic_icon %>
+  <%= render "shared/components/toggle/toggle", label: "Italic", size: :lg, content: italic_icon %>
+</div>
+
+<%# ── 4. Standalone toggle in a form: `name:` adds a hidden input that submits "1" or "0".
+     With a model: pressed: @notification_settings.mentions? %>
+<%= form_with scope: :notification_settings, url: "#" do |form| %>
+  <%= render "shared/components/toggle/toggle", name: form.field_name(:mentions), pressed: true, variant: :outline, content: "Mentions" %>
+<% end %>
+
+<%# ── 5. Single-select toolbar: `required: true` keeps one item selected. It renders as a radiogroup
+     (role="radio" items with aria-checked): arrow keys move and select, like native radios. %>
+<%= render "shared/components/toggle/toggle_group", label: "Text alignment", required: true, items: [
+  { value: "left", label: "Align left", pressed: true, content: align_left_icon },
+  { value: "center", label: "Align center", content: align_center_icon },
+  { value: "right", label: "Align right", content: align_right_icon }
+] %>
+
+<%# ── 6. Multi-select row of outline toggles, submitted as "bold,italic". With a model: pressed: @post.styles.include?("bold") %>
+<%= render "shared/components/toggle/toggle_group", label: "Text style", variant: :outline, multiple: true, name: "post[styles]", items: [
+  { value: "bold", label: "Bold", pressed: true, content: bold_icon },
+  { value: "italic", label: "Italic", content: italic_icon }
+] %>
+
+<%# ── 7. Segmented control: a sliding indicator, single-select and required by default (a radiogroup). %>
+<%= render "shared/components/toggle/toggle_group", label: "Time range", variant: :segmented, size: :sm, name: "range",
+  items: %w[1D 1W 1M 1Y].map { |range| { value: range.downcase, content: range, pressed: range == "1M" } } %>
+
+<%# ── 8. React to changes: the group dispatches `toggle-button:change` with item, pressed, value and values. %>
+<%= render "shared/components/toggle/toggle_group", label: "Text formatting", multiple: true,
+  html: { data: { action: "toggle-button:change->editor#format" } }, items: [
+  { value: "bold", label: "Bold", content: bold_icon },
+  { value: "italic", label: "Italic", content: italic_icon }
+] %>
+
+<%# ── 9. Set the state from your own code. press/release follow the group rules (a single-select group
+     releases the other items, a required group keeps its last item) and sync the hidden input, without a change event:
+       const toggle = this.application.getControllerForElementAndIdentifier(this.rangeTarget, "toggle-button")
+       toggle.press("month")
+     Setting aria-pressed (aria-checked for radios) yourself, or a Turbo morph, follows the same rules. %>
+<%= render "shared/components/toggle/toggle_group", label: "Report range", variant: :segmented,
+  html: { data: { report_target: "range" } }, items: [
+  { value: "week", pressed: true, content: "Week" },
+  { value: "month", content: "Month" }
+] %>
+</div>

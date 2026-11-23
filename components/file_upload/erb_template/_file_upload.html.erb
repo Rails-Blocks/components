@@ -1,0 +1,300 @@
+<%#
+  File Upload Component
+  Enhances a real <input type="file"> with the file-upload Stimulus controller: files can be dropped,
+  previewed, validated and removed one by one, and the form submits exactly what is on screen.
+
+  Required locals:
+    - name: String - The input name, e.g. "project[files]". "[]" is added for multiple uploads.
+    - label: String - Visible label (the photo title for :avatar)
+
+  Optional locals:
+    - variant: Symbol (default: :dropzone) - :dropzone, :button (one file), :images (photo grid) or :avatar (one photo)
+    - id: String (default: derived from name) - The input id
+    - hint: String (default: nil) - Help text, e.g. "PDF or PNG, up to 2 MB each."
+    - multiple: Boolean (default: true for :dropzone, false for :button) - Allow several files. :images is always multiple, :avatar never
+    - accept: String (default: nil, "image/*" for :images and :avatar) - Accepted types, e.g. ".pdf,image/*"
+    - max_files: Integer (default: 0) - Maximum number of files, 0 for no limit
+    - max_size: Integer (default: 0) - Maximum size per file in bytes, e.g. 5.megabytes
+    - required: Boolean (default: false) - Require at least one file
+    - direct_upload: Boolean (default: false) - Upload with Active Storage direct uploads, with progress per file
+    - auto_upload: Boolean (default: false) - Direct-upload each file as soon as it is added instead of when the form submits. Implies direct_upload
+    - attachments: Array (default: []) - Files already attached: Active Storage attachments, or hashes
+                   with :name, :signed_id and optional :size (bytes) and :url (image preview). Files that
+                   aren't saved yet (the form is shown again after a failed validation) are skipped
+    - error: String (default: nil) - Server-side error shown under the field, e.g. form.object.errors.full_messages_for(:files).to_sentence
+    - classes: String (default: nil) - Additional CSS classes for the wrapper
+    - html_options: Hash (default: {}) - Other HTML attributes for the wrapper (id, data, …)
+%>
+
+<% variant = local_assigns.fetch(:variant, :dropzone).to_sym %>
+<% raise ArgumentError, "variant must be one of dropzone, button, images, avatar" unless %i[dropzone button images avatar].include?(variant) %>
+<% label = local_assigns.fetch(:label) %>
+<% multiple = { images: true, avatar: false }.fetch(variant) { local_assigns.fetch(:multiple, variant == :dropzone) } %>
+<% name = local_assigns.fetch(:name).to_s %>
+<% name = "#{name}[]" if multiple && !name.end_with?("[]") %>
+<% input_id = local_assigns[:id].presence || name.delete_suffix("[]").delete("]").tr("^-a-zA-Z0-9:.", "_") %>
+<% hint = local_assigns[:hint].presence %>
+<% hint_id = "#{input_id}_hint" if hint %>
+<% accept = local_assigns.fetch(:accept, %i[images avatar].include?(variant) ? "image/*" : nil) %>
+<% max_files = multiple ? local_assigns.fetch(:max_files, 0).to_i : 0 %>
+<% max_size = local_assigns.fetch(:max_size, 0).to_i %>
+<% classes = local_assigns[:classes] %>
+<% error = local_assigns[:error].presence %>
+<% html_options = local_assigns.fetch(:html_options, {}) %>
+<%
+  attachments = Array.wrap(local_assigns[:attachments]).filter_map do |attachment|
+    next if attachment.respond_to?(:attached?) && !attachment.attached?
+    next if attachment.respond_to?(:blob) && attachment.blob&.new_record? # no signed_id until it is saved
+    next attachment.symbolize_keys.slice(:name, :signed_id, :size, :url) if attachment.is_a?(Hash)
+
+    { name: attachment.filename.to_s, signed_id: attachment.signed_id, size: attachment.byte_size, url: (url_for(attachment) if attachment.image?) }
+  end
+  attachments = attachments.first(1) unless multiple
+%>
+
+<% extra_data = (html_options[:data] || {}).dup %>
+<% upload_data = { controller: [extra_data.delete(:controller), "file-upload"].compact.join(" ") } %>
+<% upload_data[:file_upload_max_files_value] = max_files if max_files.positive? %>
+<% upload_data[:file_upload_max_size_value] = max_size if max_size.positive? %>
+<% auto_upload = local_assigns.fetch(:auto_upload, false) %>
+<% upload_data[:file_upload_auto_upload_value] = true if auto_upload %>
+<% wrapper_classes = { dropzone: "w-full max-w-md", button: "w-full max-w-sm", images: "w-full max-w-md", avatar: "flex w-full max-w-sm items-center gap-4" }.fetch(variant) %>
+
+<% remove_icon = capture do %><svg class="size-3.5" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg><% end %>
+<% upload_icon = capture do %><svg xmlns="http://www.w3.org/2000/svg" class="size-4" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" stroke="currentColor"><path d="M9 11.75V2.75"></path><path d="M5.75 6 9 2.75 12.25 6"></path><path d="M2.75 11.75v1.5a2 2 0 0 0 2 2h8.5a2 2 0 0 0 2-2v-1.5"></path></g></svg><% end %>
+<% dropzone_actions = "click->file-upload#open keydown.enter->file-upload#open keydown.space->file-upload#open:prevent" %>
+
+<%# Like form.file_field with multiple: true: an empty value first, so removing every file detaches them all. %>
+<% hidden_reset = capture do %><% if multiple || attachments.any? %><input type="hidden" name="<%= name %>" value="" autocomplete="off"><% end %><% end %>
+<% file_input = capture do %>
+  <%= tag.input type: "file",
+    id: input_id,
+    name: name,
+    multiple: multiple,
+    accept: accept,
+    required: local_assigns.fetch(:required, false),
+    class: "sr-only",
+    tabindex: -1,
+    aria: { label: (label if variant == :avatar), invalid: ("true" if error) },
+    data: { file_upload_target: "input", direct_upload_url: (rails_direct_uploads_url if auto_upload || local_assigns.fetch(:direct_upload, false)) } %>
+<% end %>
+
+<%= content_tag :div,
+  **html_options.except(:data, :class),
+  class: ["group/upload mx-auto", wrapper_classes, classes, html_options[:class]].compact.join(" "),
+  data: extra_data.merge(upload_data) do %>
+  <% case variant %>
+  <% when :dropzone %>
+    <div class="mb-1.5 flex items-baseline justify-between">
+      <label for="<%= input_id %>" class="text-sm font-medium text-neutral-900 dark:text-neutral-100"><%= label %></label>
+      <% if max_files.positive? %>
+        <p class="text-xs text-neutral-500 tabular-nums dark:text-neutral-400"><span data-file-upload-target="count"><%= attachments.size %></span> of <%= max_files %></p>
+      <% end %>
+    </div>
+    <%= hidden_reset %>
+    <%= file_input %>
+    <div
+      role="button"
+      tabindex="0"
+      <% if hint_id %>aria-describedby="<%= hint_id %>"<% end %>
+      data-file-upload-target="dropzone"
+      data-action="<%= dropzone_actions %>"
+      class="group/dropzone flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60 px-6 py-8 text-center transition-[background-color,border-color,opacity] duration-150 ease-out hover:border-neutral-400 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 group-data-full/upload:cursor-not-allowed group-data-full/upload:opacity-60 data-[drag=accept]:border-solid data-[drag=accept]:border-neutral-900 data-[drag=accept]:bg-neutral-100 data-[drag=reject]:border-solid data-[drag=reject]:border-red-500 data-[drag=reject]:bg-red-50 motion-reduce:transition-none dark:border-white/15 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/5 dark:focus-visible:outline-neutral-200 dark:data-[drag=accept]:border-white dark:data-[drag=accept]:bg-white/10 dark:data-[drag=reject]:border-red-400 dark:data-[drag=reject]:bg-red-500/10">
+      <%# Three sheets of paper that fan out on hover and lift when files are dragged over. %>
+      <div class="relative mb-4 flex h-12 w-20 items-end justify-center" aria-hidden="true">
+        <span class="absolute bottom-0 h-10 w-8 origin-bottom -translate-x-2 -rotate-6 rounded-md border border-black/10 bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/dropzone:-translate-x-3 group-hover/dropzone:-rotate-12 group-data-[drag=accept]/dropzone:-translate-x-5 group-data-[drag=accept]/dropzone:-rotate-[18deg] motion-reduce:transition-none dark:border-white/10 dark:bg-neutral-700"></span>
+        <span class="absolute bottom-0 h-10 w-8 origin-bottom translate-x-2 rotate-6 rounded-md border border-black/10 bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/dropzone:translate-x-3 group-hover/dropzone:rotate-12 group-data-[drag=accept]/dropzone:translate-x-5 group-data-[drag=accept]/dropzone:rotate-[18deg] motion-reduce:transition-none dark:border-white/10 dark:bg-neutral-700"></span>
+        <span class="relative flex h-11 w-9 items-center justify-center rounded-md border border-black/10 bg-white text-neutral-700 shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[drag=accept]/dropzone:-translate-y-2 group-data-[drag=reject]/dropzone:text-red-600 motion-reduce:transition-none dark:border-white/15 dark:bg-neutral-600 dark:text-neutral-100 dark:group-data-[drag=reject]/dropzone:text-red-400"><%= upload_icon %></span>
+      </div>
+      <p class="text-sm font-medium text-neutral-900 group-data-full/upload:hidden group-data-[drag]/dropzone:hidden dark:text-neutral-100">Drop <%= multiple ? "files" : "a file" %> here or <span class="underline decoration-neutral-300 underline-offset-4 dark:decoration-neutral-600">browse</span></p>
+      <p class="hidden text-sm font-medium text-neutral-900 group-data-full/upload:block group-data-[drag]/dropzone:hidden dark:text-neutral-100">That’s the limit</p>
+      <p class="hidden text-sm font-medium text-neutral-900 group-data-[drag=accept]/dropzone:block dark:text-neutral-100">Let go to add <%= multiple ? "them" : "it" %></p>
+      <p class="hidden text-sm font-medium text-red-700 group-data-[drag=reject]/dropzone:block dark:text-red-400">Can’t add this here</p>
+      <% if hint %>
+        <p id="<%= hint_id %>" class="mt-1 text-xs text-neutral-500 dark:text-neutral-400"><%= hint %></p>
+      <% end %>
+    </div>
+    <p data-file-upload-target="error" <%= "hidden" unless error %> class="mt-2 text-xs text-red-600 dark:text-red-400"><%= error %></p>
+
+    <ul data-file-upload-target="list" aria-label="<%= label %>">
+      <% attachments.each do |attachment| %>
+        <li data-file-upload-target="item" class="group/file pt-2">
+          <div class="flex items-center gap-3 rounded-xl border border-black/10 bg-white p-1.5 pr-2.5 shadow-xs dark:border-white/10 dark:bg-neutral-800/60">
+            <div class="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-700/60">
+              <% if attachment[:url] %>
+                <img src="<%= attachment[:url] %>" alt="" class="absolute inset-0 size-full object-cover">
+              <% else %>
+                <span class="text-[10px] font-bold tracking-wide text-neutral-500 uppercase dark:text-neutral-300"><%= ::File.extname(attachment[:name].to_s).delete(".").first(4) %></span>
+              <% end %>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p data-file-upload-field="name" data-truncate="middle" class="flex min-w-0 truncate text-sm font-medium text-neutral-900 dark:text-neutral-100"><%= attachment[:name] %></p>
+              <% if attachment[:size] %>
+                <p class="text-xs text-neutral-500 tabular-nums dark:text-neutral-400"><%= number_to_human_size(attachment[:size]) %></p>
+              <% end %>
+            </div>
+            <input type="hidden" name="<%= name %>" value="<%= attachment[:signed_id] %>" autocomplete="off">
+            <button type="button" data-action="file-upload#remove" aria-label="Remove <%= attachment[:name] %>" class="relative flex size-7 shrink-0 items-center justify-center rounded-md bg-transparent text-neutral-500 transition-all duration-100 ease-in-out select-none after:absolute after:-inset-2 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-600/50 dark:hover:text-white dark:focus-visible:outline-neutral-200"><%= remove_icon %></button>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+
+    <%# One row per file. data-state ("uploading", "success", "error") drives the progress, retry and error parts. %>
+    <template data-file-upload-target="template">
+      <li data-file-upload-target="item" class="group/file pt-2">
+        <div class="relative flex items-center gap-3 overflow-hidden rounded-xl border border-black/10 bg-white p-1.5 pr-2.5 shadow-xs dark:border-white/10 dark:bg-neutral-800/60">
+          <div class="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-neutral-100 dark:bg-neutral-700/60">
+            <span data-file-upload-field="extension" class="text-[10px] font-bold tracking-wide text-neutral-500 uppercase group-data-[kind=archive]/file:text-amber-600 group-data-[kind=pdf]/file:text-red-600 group-data-[kind=sheet]/file:text-emerald-600 group-data-[kind=video]/file:text-violet-600 dark:text-neutral-300 dark:group-data-[kind=archive]/file:text-amber-400 dark:group-data-[kind=pdf]/file:text-red-400 dark:group-data-[kind=sheet]/file:text-emerald-400 dark:group-data-[kind=video]/file:text-violet-400"></span>
+            <img data-file-upload-field="preview" alt="" class="absolute inset-0 size-full object-cover">
+          </div>
+          <div class="min-w-0 flex-1">
+            <p data-file-upload-field="name" data-truncate="middle" class="flex min-w-0 truncate text-sm font-medium text-neutral-900 dark:text-neutral-100"></p>
+            <p class="text-xs text-neutral-500 tabular-nums group-data-[state=error]/file:hidden dark:text-neutral-400">
+              <span data-file-upload-field="size"></span>
+              <span class="hidden group-data-[state=queued]/file:inline">· Waiting…</span>
+              <span class="hidden group-data-[state=uploading]/file:inline">· <span data-file-upload-field="percent">0%</span></span>
+              <span class="hidden group-data-[state=success]/file:inline">· Uploaded</span>
+            </p>
+            <p data-file-upload-field="error" class="hidden truncate text-xs text-red-600 group-data-[state=error]/file:block dark:text-red-400"></p>
+          </div>
+          <button type="button" data-action="file-upload#retry" data-file-upload-field="retry" class="hidden shrink-0 items-center justify-center rounded-md bg-transparent px-2 py-1 text-xs font-medium whitespace-nowrap text-neutral-800 transition-all duration-100 ease-in-out select-none group-data-[state=error]/file:flex hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-50 dark:hover:bg-neutral-600/50 dark:hover:text-white dark:focus-visible:outline-neutral-200">Retry</button>
+          <button type="button" data-action="file-upload#remove" data-file-upload-field="remove" class="relative flex size-7 shrink-0 items-center justify-center rounded-md bg-transparent text-neutral-500 transition-all duration-100 ease-in-out select-none after:absolute after:-inset-2 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-600/50 dark:hover:text-white dark:focus-visible:outline-neutral-200"><%= remove_icon %></button>
+          <div role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="absolute inset-x-0 bottom-0 h-0.5 opacity-0 transition-opacity duration-300 ease-out group-data-[state=error]/file:opacity-100 group-data-[state=uploading]/file:opacity-100 motion-reduce:transition-none">
+            <div data-file-upload-field="bar" class="h-full w-0 rounded-r-full bg-neutral-900 transition-[width] duration-200 ease-linear group-data-[state=error]/file:bg-red-500 motion-reduce:transition-none dark:bg-white"></div>
+          </div>
+        </div>
+      </li>
+    </template>
+  <% when :button %>
+    <label id="<%= input_id %>_label" for="<%= input_id %>" class="mb-1.5 block text-sm font-medium text-neutral-900 dark:text-neutral-100"><%= label %></label>
+    <div class="flex min-h-9 items-center gap-3">
+      <%= hidden_reset %>
+      <%= file_input %>
+      <button
+        type="button"
+        id="<%= input_id %>_button"
+        aria-labelledby="<%= input_id %>_label <%= input_id %>_button"
+        <% if hint_id %>aria-describedby="<%= hint_id %>"<% end %>
+        data-action="file-upload#open"
+        class="flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-neutral-400/30 bg-neutral-800 px-3.5 py-2 text-sm font-medium whitespace-nowrap text-white shadow-sm transition-all duration-100 ease-in-out select-none hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-800 dark:hover:bg-neutral-100 dark:focus-visible:outline-neutral-200">
+        <%= upload_icon %>
+        <span class="group-data-has-files/upload:hidden">Choose <%= multiple ? "files" : "file" %></span>
+        <span class="hidden group-data-has-files/upload:inline"><%= multiple ? "Add more" : "Replace" %></span>
+      </button>
+      <p class="truncate text-sm text-neutral-500 group-data-has-files/upload:hidden dark:text-neutral-400">No file chosen</p>
+      <div data-file-upload-target="list" class="flex min-w-0 flex-1 flex-col">
+        <% attachments.each do |attachment| %>
+          <div data-file-upload-target="item" class="flex min-w-0 items-center gap-1">
+            <span data-file-upload-field="name" data-truncate="middle" class="flex min-w-0 truncate text-sm font-medium text-neutral-900 dark:text-neutral-100"><%= attachment[:name] %></span>
+            <% if attachment[:size] %>
+              <span class="shrink-0 text-sm text-neutral-500 tabular-nums dark:text-neutral-400"><%= number_to_human_size(attachment[:size]) %></span>
+            <% end %>
+            <input type="hidden" name="<%= name %>" value="<%= attachment[:signed_id] %>" autocomplete="off">
+            <button type="button" data-action="file-upload#remove" aria-label="Remove <%= attachment[:name] %>" class="relative flex size-6 shrink-0 items-center justify-center rounded-md bg-transparent text-neutral-500 transition-all duration-100 ease-in-out select-none after:absolute after:-inset-2 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-600/50 dark:hover:text-white dark:focus-visible:outline-neutral-200"><%= remove_icon %></button>
+          </div>
+        <% end %>
+      </div>
+      <template data-file-upload-target="template">
+        <div data-file-upload-target="item" class="flex min-w-0 items-center gap-1">
+          <span data-file-upload-field="name" data-truncate="middle" class="flex min-w-0 truncate text-sm font-medium text-neutral-900 dark:text-neutral-100"></span>
+          <span data-file-upload-field="size" class="shrink-0 text-sm text-neutral-500 tabular-nums dark:text-neutral-400"></span>
+          <button type="button" data-action="file-upload#remove" data-file-upload-field="remove" class="relative flex size-6 shrink-0 items-center justify-center rounded-md bg-transparent text-neutral-500 transition-all duration-100 ease-in-out select-none after:absolute after:-inset-2 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-600/50 dark:hover:text-white dark:focus-visible:outline-neutral-200"><%= remove_icon %></button>
+        </div>
+      </template>
+    </div>
+    <% if hint %>
+      <p id="<%= hint_id %>" class="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400"><%= hint %></p>
+    <% end %>
+    <p data-file-upload-target="error" <%= "hidden" unless error %> class="mt-1.5 text-xs text-red-600 dark:text-red-400"><%= error %></p>
+  <% when :images %>
+    <div class="mb-2 flex items-baseline justify-between">
+      <label for="<%= input_id %>" class="text-sm font-medium text-neutral-900 dark:text-neutral-100"><%= label %></label>
+      <% if max_files.positive? %>
+        <p class="text-xs text-neutral-500 tabular-nums dark:text-neutral-400"><span data-file-upload-target="count"><%= attachments.size %></span> of <%= max_files %></p>
+      <% end %>
+    </div>
+    <%= hidden_reset %>
+    <%= file_input %>
+    <ul data-file-upload-target="list" class="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="<%= label %>">
+      <%# The "add" tile is also the dropzone. It disappears once the limit is reached. %>
+      <li class="group-data-full/upload:hidden">
+        <div
+          role="button"
+          tabindex="0"
+          aria-label="Add photos"
+          <% if hint_id %>aria-describedby="<%= hint_id %>"<% end %>
+          data-file-upload-target="dropzone"
+          data-action="<%= dropzone_actions %>"
+          class="group/dropzone flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-neutral-300 bg-neutral-50/60 text-neutral-500 transition-[background-color,border-color,color] duration-150 ease-out hover:border-neutral-400 hover:bg-neutral-50 hover:text-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 data-[drag=accept]:border-solid data-[drag=accept]:border-neutral-900 data-[drag=accept]:bg-neutral-100 data-[drag=accept]:text-neutral-900 data-[drag=reject]:border-red-500 data-[drag=reject]:text-red-600 motion-reduce:transition-none dark:border-white/15 dark:bg-white/[0.03] dark:text-neutral-400 dark:hover:border-white/25 dark:hover:bg-white/5 dark:hover:text-neutral-100 dark:focus-visible:outline-neutral-200 dark:data-[drag=accept]:border-white dark:data-[drag=accept]:bg-white/10 dark:data-[drag=accept]:text-white dark:data-[drag=reject]:border-red-400 dark:data-[drag=reject]:text-red-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-data-[drag=accept]/dropzone:scale-125 motion-reduce:transition-none" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.25 9h11.5"></path><path d="M9 3.25v11.5"></path></g></svg>
+          <span class="text-xs font-medium">Add</span>
+        </div>
+      </li>
+      <% attachments.each do |attachment| %>
+        <li data-file-upload-target="item" class="group/file relative aspect-square overflow-hidden rounded-xl bg-neutral-100 after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:shadow-[inset_0_0_0_1px_rgb(0_0_0_/_10%)] dark:bg-neutral-800 dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_10%)]">
+          <img src="<%= attachment[:url] %>" alt="" class="size-full object-cover">
+          <span data-file-upload-field="name" class="sr-only"><%= attachment[:name] %></span>
+          <input type="hidden" name="<%= name %>" value="<%= attachment[:signed_id] %>" autocomplete="off">
+          <button type="button" data-action="file-upload#remove" aria-label="Remove <%= attachment[:name] %>" class="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-neutral-900/70 text-white opacity-0 backdrop-blur-sm transition-[opacity,background-color] duration-150 ease-out group-hover/file:opacity-100 after:absolute after:-inset-2 hover:bg-neutral-900 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white pointer-coarse:opacity-100"><%= remove_icon %></button>
+        </li>
+      <% end %>
+    </ul>
+    <template data-file-upload-target="template">
+      <li data-file-upload-target="item" class="group/file relative aspect-square overflow-hidden rounded-xl bg-neutral-100 after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:shadow-[inset_0_0_0_1px_rgb(0_0_0_/_10%)] dark:bg-neutral-800 dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_10%)]">
+        <img data-file-upload-field="preview" alt="" class="size-full object-cover">
+        <span data-file-upload-field="name" class="sr-only"></span>
+        <button type="button" data-action="file-upload#remove" data-file-upload-field="remove" class="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-neutral-900/70 text-white opacity-0 backdrop-blur-sm transition-[opacity,background-color] duration-150 ease-out group-hover/file:opacity-100 after:absolute after:-inset-2 hover:bg-neutral-900 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white pointer-coarse:opacity-100"><%= remove_icon %></button>
+      </li>
+    </template>
+    <% if hint %>
+      <p id="<%= hint_id %>" class="mt-2 text-xs text-neutral-500 dark:text-neutral-400"><%= hint %></p>
+    <% end %>
+    <p data-file-upload-target="error" <%= "hidden" unless error %> class="mt-1 text-xs text-red-600 dark:text-red-400"><%= error %></p>
+  <% when :avatar %>
+    <%#
+      Fields with this name submit in order and the last one wins: the empty value (removes the photo), then
+      a newly picked file, then the current photo's signed_id inside the list (keeps it).
+    %>
+    <%= hidden_reset %>
+    <%= file_input %>
+    <%# The circle is a dropzone too: click it or drop a photo on it. %>
+    <button
+      type="button"
+      aria-label="Change <%= label.downcase %>"
+      data-file-upload-target="dropzone"
+      data-action="file-upload#open"
+      class="group/dropzone relative size-20 shrink-0 cursor-pointer rounded-full bg-neutral-100 text-neutral-400 outline-offset-2 transition-[scale,outline-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-full after:shadow-[inset_0_0_0_1px_rgb(0_0_0_/_10%)] focus-visible:outline-2 focus-visible:outline-neutral-600 data-[drag=accept]:scale-105 data-[drag=accept]:outline-2 data-[drag=accept]:outline-neutral-900 data-[drag=reject]:outline-2 data-[drag=reject]:outline-red-500 motion-reduce:transition-none dark:bg-neutral-800 dark:text-neutral-500 dark:after:shadow-[inset_0_0_0_1px_rgb(255_255_255_/_10%)] dark:focus-visible:outline-neutral-200 dark:data-[drag=accept]:outline-white">
+      <svg class="absolute inset-0 m-auto size-8" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="2.75" /><path d="M3.5 15.25c.6-2.6 2.8-4 5.5-4s4.9 1.4 5.5 4" /></svg>
+      <span data-file-upload-target="list" class="pointer-events-none absolute inset-0 block overflow-hidden rounded-full">
+        <% attachments.each do |attachment| %>
+          <span data-file-upload-target="item" class="absolute inset-0">
+            <img src="<%= attachment[:url] %>" alt="" class="absolute inset-0 size-full object-cover">
+            <input type="hidden" name="<%= name %>" value="<%= attachment[:signed_id] %>" autocomplete="off">
+          </span>
+        <% end %>
+      </span>
+      <span class="absolute inset-0 z-[5] flex items-center justify-center rounded-full bg-neutral-900/50 text-white opacity-0 transition-opacity duration-150 ease-out group-hover/dropzone:opacity-100 group-focus-visible/dropzone:opacity-100 group-data-[drag=accept]/dropzone:opacity-100 motion-reduce:transition-none" aria-hidden="true">
+        <svg class="size-5" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 4.25 7.4 3a1 1 0 0 1 .85-.5h1.5a1 1 0 0 1 .85.5l.8 1.25h1.85a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H4.75a2 2 0 0 1-2-2v-6.5a2 2 0 0 1 2-2H6.6Z" /><circle cx="9" cy="9.5" r="2.5" /></svg>
+      </span>
+    </button>
+    <template data-file-upload-target="template">
+      <img data-file-upload-target="item" data-file-upload-field="preview" alt="" class="absolute inset-0 size-full object-cover">
+    </template>
+    <div class="min-w-0">
+      <p class="text-sm font-medium text-neutral-900 dark:text-neutral-100"><%= label %></p>
+      <% if hint %>
+        <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400"><%= hint %></p>
+      <% end %>
+      <div class="mt-2.5 flex items-center gap-2">
+        <button type="button" data-action="file-upload#open" class="flex items-center justify-center gap-1.5 rounded-lg border border-neutral-400/30 bg-neutral-800 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white shadow-sm transition-all duration-100 ease-in-out select-none hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-800 dark:hover:bg-neutral-100 dark:focus-visible:outline-neutral-200">
+          <span class="group-data-has-files/upload:hidden">Upload photo</span>
+          <span class="hidden group-data-has-files/upload:inline">Change</span>
+        </button>
+        <button type="button" data-action="file-upload#clear" class="hidden items-center justify-center gap-1.5 rounded-lg bg-transparent px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-neutral-800 transition-all duration-100 ease-in-out select-none group-data-has-files/upload:flex hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-50 dark:hover:bg-neutral-600/50 dark:hover:text-white dark:focus-visible:outline-neutral-200">Remove</button>
+      </div>
+      <p data-file-upload-target="error" <%= "hidden" unless error %> class="mt-2 text-xs text-red-600 dark:text-red-400"><%= error %></p>
+    </div>
+  <% end %>
+  <p data-file-upload-target="status" class="sr-only" aria-live="polite"></p>
+<% end %>

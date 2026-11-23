@@ -1,0 +1,99 @@
+<%# Same examples as the ViewComponent USAGE, written with the shared partials. %>
+
+<%# ── 1. A conversation rendered from records. position_in_group squares the corners between consecutive messages from the same sender and puts the avatar and tail on the last one. %>
+<% messages = [
+  { id: 1, user_id: 2, author: "Marcus Chen", body: "I checked the import job.", time: Time.zone.parse("2026-11-09 14:10") },
+  { id: 2, user_id: 2, author: "Marcus Chen", body: "It stalls on rows with an empty email column, then retries forever." },
+  { id: 3, user_id: 2, author: "Marcus Chen", body: "Want me to skip those rows or fail the whole file?" },
+  { id: 4, user_id: 1, author: "You", body: "Skip them." },
+  { id: 5, user_id: 1, author: "You", body: "And list the skipped rows in the summary email so nobody is surprised.", status: :read, time: "2:14 PM" }
+] %>
+<%# Same rule as Message::Component.position_in_group: first, middle, last or single within a run from one sender. %>
+<% position_in_group = lambda do |list, index|
+  same_before = index.positive? && list[index - 1][:user_id] == list[index][:user_id]
+  same_after = index < list.size - 1 && list[index + 1][:user_id] == list[index][:user_id]
+  if same_before && same_after then :middle
+  elsif same_before then :last
+  elsif same_after then :first
+  else :single
+  end
+end %>
+<div class="flex w-full max-w-md flex-col gap-0.5">
+  <% messages.each_with_index do |message, index| %>
+    <%= render "shared/components/message/message",
+      id: message[:id],
+      direction: message[:user_id] == 1 ? :outgoing : :incoming,
+      position: position_in_group.call(messages, index),
+      author: message[:author],
+      avatar: (message[:user_id] == 1 ? nil : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=face&auto=format&q=80"),
+      text: message[:body],
+      time: message[:time],
+      status: message[:status] %>
+  <% end %>
+</div>
+
+<%# ── 2. Reactions, reply quote and actions. Needs the message controller on an ancestor and one menu inside it. %>
+<%# Hover shows the toolbar, press and hold opens the menu on touch screens, Shift+F10 on keyboards. %>
+<div class="flex w-full max-w-md flex-col gap-0.5" data-controller="message">
+  <%= render "shared/components/message/message",
+    id: 41,
+    author: "Olivia Martin",
+    text: "Should we keep the free plan after the redesign, or replace it with a 14-day trial?",
+    reactions: [{ emoji: "👍", count: 3, pressed: true }, { emoji: "🤔", count: 1 }],
+    actions: true %>
+
+  <%= render "shared/components/message/message",
+    id: 42,
+    direction: :outgoing,
+    text: "Keep it. Most of our paid teams started on free.",
+    reply_to: { id: 41, author: "Olivia Martin", text: "Should we keep the free plan after the redesign, or replace it with a 14-day trial?" },
+    status: :delivered,
+    actions: %i[react menu] %>
+
+  <%= render "shared/components/message/message_menu", actions: [:reply, :copy, { name: "delete", label: "Delete", destructive: true }] %>
+</div>
+
+<%# ── 3. An attachment inside the bubble and rich content. Pass HTML from `capture` as attachment: and body:. %>
+<% photo = capture do %>
+  <img class="aspect-[4/3] w-full bg-neutral-200 object-cover dark:bg-neutral-700" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=640&h=480&fit=crop&auto=format&q=80" alt="A lake surrounded by mountains at sunset" width="640" height="480" loading="lazy">
+<% end %>
+<% refund = capture do %>
+  The refund is <strong>approved</strong>. See <a href="#" class="underline underline-offset-2">the receipt</a>.
+<% end %>
+<div class="flex w-full max-w-md flex-col gap-0.5">
+  <%= render "shared/components/message/message", direction: :outgoing, text: "Found our cover photo. Can you drop it into the brochure?", attachment: photo %>
+
+  <%= render "shared/components/message/message", author: "Priya Shah", initials: "PS", body: refund %>
+</div>
+
+<%# ── 4. Statuses: sending, failed (Try again dispatches message:action with name "retry"). %>
+<div class="flex w-full max-w-md flex-col gap-0.5" data-controller="message">
+  <%= render "shared/components/message/message", direction: :outgoing, text: "Uploading the signed contract now.", status: :sending %>
+  <%= render "shared/components/message/message", direction: :outgoing, text: "Here's the recording from yesterday.", status: :failed %>
+</div>
+
+<%# ── 5. Typing indicator (CSS only). In a thread, pass hidden: true and call showTyping() / hideTyping(). %>
+<%= render "shared/components/message/message_typing", name: "Olivia", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop&crop=face&auto=format&q=80" %>
+
+<%# ── 6. Variants. :ghost drops the bubble (AI replies) and keeps its actions visible underneath; anchor: true scrolls the prompt near the top when it is appended to a thread. %>
+<% answer = capture do %>
+  Add an index on <code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800">orders.customer_id</code>. The query scans the whole table without one.
+<% end %>
+<div class="flex w-full max-w-lg flex-col gap-0.5" data-controller="message">
+  <%= render "shared/components/message/message", direction: :outgoing, variant: :muted, anchor: true, text: "Why is the orders page so slow for big customers?" %>
+  <%= render "shared/components/message/message", variant: :ghost, id: 77, actions: %i[reply menu], body: answer %>
+  <%= render "shared/components/message/message", variant: :tinted, author: "Priya Shah", text: "Pinned: the launch moves to Thursday." %>
+  <%= render "shared/components/message/message", variant: :outline, author: "Billing bot", text: "Invoice #1042 was paid." %>
+  <%= render "shared/components/message/message", direction: :outgoing, variant: :destructive, text: "This message could not be sent.", status: :failed %>
+  <%# Emoji reactions don't suit an assistant: reactions: false hides the emoji row. %>
+  <%= render "shared/components/message/message_menu", reactions: false, actions: [:copy, { name: "regenerate", label: "Regenerate" }] %>
+</div>
+
+<%# ── 7. Tail styles. Pick one per app: :corner (default), :curved (iMessage-style, last bubble), :wedge (pointed with a rounded tip, last bubble) or :none. %>
+<% run = ["Are we still on for 3?", "I can bring the mockups."] %>
+<div class="flex w-full max-w-md flex-col gap-0.5">
+  <% run.each_with_index do |text, index| %>
+    <%= render "shared/components/message/message", tail: :curved, author: "Olivia Martin", text: text, position: index.zero? ? :first : :last %>
+  <% end %>
+  <%= render "shared/components/message/message", tail: :curved, direction: :outgoing, text: "Yes, see you there." %>
+</div>

@@ -1,0 +1,21 @@
+{
+  "component": "message",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "message/_message_menu.html.erb",
+      "relative_path": "_message_menu.html.erb",
+      "checksum": "f7ef0974ec83a7de1f753e4bbf1199d302115c1240d0a4076a658df19559a90b"
+    },
+    {
+      "path": "message/_message.html.erb",
+      "relative_path": "_message.html.erb",
+      "checksum": "4bfa57b1187543dba3962339b0168b783c4740112df573b0de74eaacee7ee537"
+    },
+    {
+      "path": "message/_message_typing.html.erb",
+      "relative_path": "_message_typing.html.erb",
+      "checksum": "9293bfd7f3c079e874378e2d6a15c9d9c7f1c44f6c0b7a8599e4773955deaa58"
+    }
+  ]
+}

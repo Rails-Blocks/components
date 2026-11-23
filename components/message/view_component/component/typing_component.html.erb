@@ -1,0 +1,13 @@
+<div class="flex items-end gap-2" role="status" data-message-target="typing" <%= "hidden" if hidden? %>>
+  <% if avatar.present? %>
+    <img class="size-8 shrink-0 rounded-full object-cover outline -outline-offset-1 outline-black/10 dark:outline-white/10" src="<%= avatar %>" alt="" width="32" height="32" loading="lazy" decoding="async">
+  <% elsif gutter? %>
+    <span class="w-8 shrink-0" aria-hidden="true"></span>
+  <% end %>
+  <div class="flex h-9 items-center gap-1 rounded-2xl rounded-bl-md bg-neutral-100 px-3.5 dark:bg-neutral-800">
+    <span class="sr-only"><%= label %></span>
+    <span class="flex h-3 animate-bounce items-end [animation-duration:1.1s] motion-reduce:animate-none" aria-hidden="true"><span class="size-1.5 rounded-full bg-neutral-400 dark:bg-neutral-500"></span></span>
+    <span class="flex h-3 animate-bounce items-end [animation-delay:150ms] [animation-duration:1.1s] motion-reduce:animate-none" aria-hidden="true"><span class="size-1.5 rounded-full bg-neutral-400 dark:bg-neutral-500"></span></span>
+    <span class="flex h-3 animate-bounce items-end [animation-delay:300ms] [animation-duration:1.1s] motion-reduce:animate-none" aria-hidden="true"><span class="size-1.5 rounded-full bg-neutral-400 dark:bg-neutral-500"></span></span>
+  </div>
+</div>

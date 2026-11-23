@@ -1,0 +1,92 @@
+<%# Toggle group (requires toggle_button_controller.js). Same options and markup as Toggle::GroupComponent.
+
+    render "shared/components/toggle/toggle_group", label: "Text alignment", required: true, items: [
+      { value: "left", label: "Align left", pressed: true, content: left_icon },
+      { value: "center", label: "Align center", content: center_icon }
+    ]
+    render "shared/components/toggle/toggle_group", label: "Time range", variant: :segmented, name: "range", items: [
+      { value: "week", content: "Week", pressed: true }, { value: "month", content: "Month" }
+    ]
+
+    The group is one tab stop: arrow keys, Home and End move between items. A required single-select group
+    (every :segmented group by default) renders as a radiogroup: items are role="radio" with aria-checked.
+
+    Locals: label (required; names the group), variant (:toolbar / :outline / :segmented), size (:sm / :md / :lg),
+    multiple (false; not for :segmented), required (true for :segmented, false otherwise), name (hidden input with
+    the pressed values, comma-separated), classes, html (extra attributes for the group), items.
+    Each item: value (required), content (text or captured HTML), label, pressed, icon_only, disabled, classes, html. %>
+<%
+  label = local_assigns[:label]
+  variant = local_assigns.fetch(:variant, :toolbar).to_s.to_sym
+  size = local_assigns.fetch(:size, :md).to_s.to_sym
+  multiple = local_assigns.fetch(:multiple, false)
+  segmented = variant == :segmented
+  required = local_assigns[:required].nil? ? segmented : local_assigns[:required]
+  name = local_assigns[:name]
+  classes = local_assigns[:classes]
+  html = local_assigns.fetch(:html, {})
+  items = local_assigns.fetch(:items, [])
+
+  raise ArgumentError, "variant must be one of toolbar, outline, segmented" unless %i[toolbar outline segmented].include?(variant)
+  raise ArgumentError, "size must be one of sm, md, lg" unless %i[sm md lg].include?(size)
+  raise ArgumentError, "label is required: it names the group for screen readers" if label.to_s.strip.empty?
+  raise ArgumentError, "a :segmented group is single-select; use :toolbar or :outline with multiple: true" if multiple && segmented
+  raise ArgumentError, "Toggle group needs at least one item" if items.empty?
+
+  item_options = %i[value content label pressed icon_only disabled classes html]
+  items.each do |item|
+    raise ArgumentError, "Every toggle group item needs a value" if item[:value].to_s.empty?
+
+    unknown = item.keys - item_options
+    raise ArgumentError, "Unknown toggle group item option(s): #{unknown.join(', ')}" if unknown.any?
+  end
+
+  # One item always selected: screen readers announce a radio group ("radio button, 2 of 3, checked").
+  radio = required && !multiple
+
+  container_classes = {
+    toolbar: {
+      sm: "inline-flex items-center gap-0.5 rounded-lg border border-black/10 bg-white p-0.5 shadow-xs dark:border-white/10 dark:bg-neutral-800",
+      md: "inline-flex items-center gap-0.5 rounded-xl border border-black/10 bg-white p-1 shadow-xs dark:border-white/10 dark:bg-neutral-800",
+      lg: "inline-flex items-center gap-1 rounded-2xl border border-black/10 bg-white p-1 shadow-xs dark:border-white/10 dark:bg-neutral-800"
+    },
+    outline: {
+      sm: "inline-flex flex-wrap items-center gap-1.5",
+      md: "inline-flex flex-wrap items-center gap-2",
+      lg: "inline-flex flex-wrap items-center gap-2"
+    },
+    segmented: {
+      sm: "relative inline-flex rounded-lg bg-neutral-100 p-0.5 inset-ring inset-ring-black/5 dark:bg-neutral-800 dark:inset-ring-white/5",
+      md: "relative inline-flex rounded-[10px] bg-neutral-100 p-0.5 inset-ring inset-ring-black/5 dark:bg-neutral-800 dark:inset-ring-white/5",
+      lg: "relative inline-flex rounded-[10px] bg-neutral-100 p-0.5 inset-ring inset-ring-black/5 dark:bg-neutral-800 dark:inset-ring-white/5"
+    }
+  }
+  indicator_classes = "pointer-events-none absolute top-0 left-0 bg-white shadow-sm ring-1 ring-black/5 " \
+                      "transition-[translate,width] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none " \
+                      "dark:bg-neutral-600 dark:ring-white/10 forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none " \
+                      "#{size == :sm ? 'rounded-md' : 'rounded-lg'}"
+  item_variant = { toolbar: :ghost, outline: :outline, segmented: :segmented }.fetch(variant)
+
+  data = { controller: "toggle-button" }
+  data[:toggle_button_multiple_value] = "true" if multiple
+  data[:toggle_button_required_value] = "true" if required
+
+  attributes = html.merge(
+    # Both roles tell screen reader users that arrow keys move between items.
+    role: radio ? "radiogroup" : "toolbar",
+    class: [container_classes.fetch(variant).fetch(size), classes, html[:class]].compact.join(" "),
+    aria: { label: label }.merge(html[:aria] || {}),
+    data: data.merge(html[:data] || {})
+  )
+  pressed_values = items.select { |item| item[:pressed] }.map { |item| item[:value].to_s }
+%>
+<%= tag.div(**attributes) do %>
+  <% if segmented %>
+    <span data-toggle-button-target="indicator" aria-hidden="true" class="<%= indicator_classes %>"></span>
+  <% end %>
+  <%= hidden_field_tag(name, pressed_values.join(","), id: nil, autocomplete: "off", data: { toggle_button_target: "input" }) if name %>
+  <% items.each do |item| %>
+    <%= render "shared/components/toggle/toggle", **item.except(:content), content: item[:content],
+               variant: item_variant, size: size, group_item: true, radio: radio %>
+  <% end %>
+<% end %>

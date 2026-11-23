@@ -1,0 +1,86 @@
+<%# ── 1. A conversation rendered from records. position_in_group squares the corners between consecutive messages from the same sender and puts the avatar and tail on the last one. %>
+<% messages = [
+  { id: 1, user_id: 2, author: "Marcus Chen", body: "I checked the import job.", time: Time.zone.parse("2026-11-09 14:10") },
+  { id: 2, user_id: 2, author: "Marcus Chen", body: "It stalls on rows with an empty email column, then retries forever." },
+  { id: 3, user_id: 2, author: "Marcus Chen", body: "Want me to skip those rows or fail the whole file?" },
+  { id: 4, user_id: 1, author: "You", body: "Skip them." },
+  { id: 5, user_id: 1, author: "You", body: "And list the skipped rows in the summary email so nobody is surprised.", status: :read, time: "2:14 PM" }
+] %>
+<div class="flex w-full max-w-md flex-col gap-0.5">
+  <% messages.each_with_index do |message, index| %>
+    <%= render Message::Component.new(
+      id: message[:id],
+      direction: message[:user_id] == 1 ? :outgoing : :incoming,
+      position: Message::Component.position_in_group(messages, index) { |m| m[:user_id] },
+      author: message[:author],
+      avatar: (message[:user_id] == 1 ? nil : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=face&auto=format&q=80"),
+      text: message[:body],
+      time: message[:time],
+      status: message[:status]) %>
+  <% end %>
+</div>
+
+<%# ── 2. Reactions, reply quote and actions. Needs the message controller on an ancestor and one menu inside it. %>
+<%# Hover shows the toolbar, press and hold opens the menu on touch screens, Shift+F10 on keyboards. %>
+<div class="flex w-full max-w-md flex-col gap-0.5" data-controller="message">
+  <%= render Message::Component.new(
+    id: 41,
+    author: "Olivia Martin",
+    text: "Should we keep the free plan after the redesign, or replace it with a 14-day trial?",
+    reactions: [{ emoji: "👍", count: 3, pressed: true }, { emoji: "🤔", count: 1 }],
+    actions: true) %>
+
+  <%= render Message::Component.new(
+    id: 42,
+    direction: :outgoing,
+    text: "Keep it. Most of our paid teams started on free.",
+    reply_to: { id: 41, author: "Olivia Martin", text: "Should we keep the free plan after the redesign, or replace it with a 14-day trial?" },
+    status: :delivered,
+    actions: %i[react menu]) %>
+
+  <%= render Message::Component::MenuComponent.new(actions: [:reply, :copy, { name: "delete", label: "Delete", destructive: true }]) %>
+</div>
+
+<%# ── 3. An attachment inside the bubble and rich content from a block. %>
+<div class="flex w-full max-w-md flex-col gap-0.5">
+  <%= render Message::Component.new(direction: :outgoing, text: "Found our cover photo. Can you drop it into the brochure?") do |message| %>
+    <% message.with_attachment do %>
+      <img class="aspect-[4/3] w-full bg-neutral-200 object-cover dark:bg-neutral-700" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=640&h=480&fit=crop&auto=format&q=80" alt="A lake surrounded by mountains at sunset" width="640" height="480" loading="lazy">
+    <% end %>
+  <% end %>
+
+  <%= render Message::Component.new(author: "Priya Shah", initials: "PS") do %>
+    The refund is <strong>approved</strong>. See <a href="#" class="underline underline-offset-2">the receipt</a>.
+  <% end %>
+</div>
+
+<%# ── 4. Statuses: sending, failed (Try again dispatches message:action with name "retry"). %>
+<div class="flex w-full max-w-md flex-col gap-0.5" data-controller="message">
+  <%= render Message::Component.new(direction: :outgoing, text: "Uploading the signed contract now.", status: :sending) %>
+  <%= render Message::Component.new(direction: :outgoing, text: "Here's the recording from yesterday.", status: :failed) %>
+</div>
+
+<%# ── 5. Typing indicator (CSS only). In a thread, pass hidden: true and call showTyping() / hideTyping(). %>
+<%= render Message::Component::TypingComponent.new(name: "Olivia", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop&crop=face&auto=format&q=80") %>
+
+<%# ── 6. Variants. :ghost drops the bubble (AI replies) and keeps its actions visible underneath; anchor: true scrolls the prompt near the top when it is appended to a thread. %>
+<div class="flex w-full max-w-lg flex-col gap-0.5" data-controller="message">
+  <%= render Message::Component.new(direction: :outgoing, variant: :muted, anchor: true, text: "Why is the orders page so slow for big customers?") %>
+  <%= render Message::Component.new(variant: :ghost, id: 77, actions: %i[reply menu]) do %>
+    Add an index on <code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800">orders.customer_id</code>. The query scans the whole table without one.
+  <% end %>
+  <%= render Message::Component.new(variant: :tinted, author: "Priya Shah", text: "Pinned: the launch moves to Thursday.") %>
+  <%= render Message::Component.new(variant: :outline, author: "Billing bot", text: "Invoice #1042 was paid.") %>
+  <%= render Message::Component.new(direction: :outgoing, variant: :destructive, text: "This message could not be sent.", status: :failed) %>
+  <%# Emoji reactions don't suit an assistant: reactions: false hides the emoji row. %>
+  <%= render Message::Component::MenuComponent.new(reactions: false, actions: [:copy, { name: "regenerate", label: "Regenerate" }]) %>
+</div>
+
+<%# ── 7. Tail styles. Pick one per app: :corner (default), :curved (iMessage-style, last bubble), :wedge (pointed with a rounded tip, last bubble) or :none. %>
+<% run = ["Are we still on for 3?", "I can bring the mockups."] %>
+<div class="flex w-full max-w-md flex-col gap-0.5">
+  <% run.each_with_index do |text, index| %>
+    <%= render Message::Component.new(tail: :curved, author: "Olivia Martin", text: text, position: index.zero? ? :first : :last) %>
+  <% end %>
+  <%= render Message::Component.new(tail: :curved, direction: :outgoing, text: "Yes, see you there.") %>
+</div>

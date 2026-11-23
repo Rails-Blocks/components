@@ -1,0 +1,16 @@
+{
+  "component": "progress",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "progress/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "b1676a9e57e3cbd80ef6b5ff55b8910d84dac4238906af18743f108d9f474128"
+    },
+    {
+      "path": "progress/component.html.erb",
+      "relative_path": "component.html.erb",
+      "checksum": "7d43d8a68678dab88aa5851f55b67c18e083a84790a71e65840f5a4f2a8e7101"
+    }
+  ]
+}
