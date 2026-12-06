@@ -946,6 +946,10 @@ em-emoji-picker {
 }
 
 /* Week numbers: same spacing as the weekday labels and the rows of days, so each lines up with its week */
+[data-vc="calendar"] [data-vc-week="numbers"] {
+  margin-inline-end: 0.5rem;
+}
+
 [data-vc="calendar"] [data-vc-week-numbers="title"] {
   min-height: 2rem;
   margin-bottom: 0.125rem;

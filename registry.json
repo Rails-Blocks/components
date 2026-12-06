@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T09:54:42Z",
-  "version": "0.1.14",
+  "generated_at": "2026-12-06T11:47:22Z",
+  "version": "0.1.15",
   "source": "rails-blocks",
   "stimulus_controllers": {
     "type": "free",
@@ -47,8 +47,8 @@
       "sound_controller.js",
       "toggle_button_controller.js"
     ],
-    "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/stimulus_controllers.zip",
-    "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/stimulus_controllers.zip.sha256"
+    "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/stimulus_controllers.zip",
+    "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/stimulus_controllers.zip.sha256"
   },
   "components": [
     {
@@ -72,10 +72,10 @@
       "markdown_url": "https://railsblocks.com/docs/accordion.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/accordion/ACCORDION.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/accordion.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/accordion.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/accordion-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/accordion-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/accordion.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/accordion.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/accordion-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/accordion-stimulus.zip.sha256"
     },
     {
       "slug": "alert",
@@ -95,8 +95,8 @@
       "markdown_url": "https://railsblocks.com/docs/alert.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/alert/ALERT.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/alert.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/alert.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/alert.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/alert.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -122,10 +122,10 @@
       "markdown_url": "https://railsblocks.com/docs/animated-number.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/animated_number/ANIMATED_NUMBER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/animated_number.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/animated_number.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/animated_number-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/animated_number-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/animated_number.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/animated_number.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/animated_number-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/animated_number-stimulus.zip.sha256"
     },
     {
       "slug": "autocomplete",
@@ -174,10 +174,10 @@
       "markdown_url": "https://railsblocks.com/docs/autogrow.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/autogrow/AUTOGROW.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/autogrow.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/autogrow.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/autogrow-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/autogrow-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/autogrow.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/autogrow.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/autogrow-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/autogrow-stimulus.zip.sha256"
     },
     {
       "slug": "avatar",
@@ -197,8 +197,8 @@
       "markdown_url": "https://railsblocks.com/docs/avatar.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/avatar/AVATAR.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/avatar.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/avatar.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/avatar.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/avatar.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -220,8 +220,8 @@
       "markdown_url": "https://railsblocks.com/docs/badge.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/badge/BADGE.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/badge.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/badge.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/badge.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/badge.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -246,10 +246,10 @@
       "markdown_url": "https://railsblocks.com/docs/banner.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/banner/BANNER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/banner.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/banner.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/banner-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/banner-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/banner.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/banner.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/banner-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/banner-stimulus.zip.sha256"
     },
     {
       "slug": "breadcrumb",
@@ -270,8 +270,8 @@
       "markdown_url": "https://railsblocks.com/docs/breadcrumb.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/breadcrumb/BREADCRUMB.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/breadcrumb.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/breadcrumb.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/breadcrumb.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/breadcrumb.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -293,8 +293,8 @@
       "markdown_url": "https://railsblocks.com/docs/buttons.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/buttons/BUTTONS.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/buttons.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/buttons.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/buttons.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/buttons.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -316,8 +316,8 @@
       "markdown_url": "https://railsblocks.com/docs/card.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/card/CARD.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/card.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/card.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/card.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/card.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -343,10 +343,10 @@
       "markdown_url": "https://railsblocks.com/docs/carousel.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/carousel/CAROUSEL.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/carousel.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/carousel.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/carousel-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/carousel-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/carousel.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/carousel.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/carousel-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/carousel-stimulus.zip.sha256"
     },
     {
       "slug": "chart",
@@ -389,8 +389,8 @@
       "markdown_url": "https://railsblocks.com/docs/checkbox.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/checkbox/CHECKBOX.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/checkbox.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/checkbox.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/checkbox.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/checkbox.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -415,10 +415,10 @@
       "markdown_url": "https://railsblocks.com/docs/checkbox-select-all.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/checkbox_select_all/CHECKBOX_SELECT_ALL.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/checkbox_select_all.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/checkbox_select_all.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/checkbox_select_all-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/checkbox_select_all-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/checkbox_select_all.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/checkbox_select_all.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/checkbox_select_all-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/checkbox_select_all-stimulus.zip.sha256"
     },
     {
       "slug": "clipboard",
@@ -442,10 +442,10 @@
       "markdown_url": "https://railsblocks.com/docs/clipboard.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/clipboard/CLIPBOARD.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/clipboard.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/clipboard.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/clipboard-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/clipboard-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/clipboard.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/clipboard.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/clipboard-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/clipboard-stimulus.zip.sha256"
     },
     {
       "slug": "collapsible",
@@ -468,10 +468,10 @@
       "markdown_url": "https://railsblocks.com/docs/collapsible.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/collapsible/COLLAPSIBLE.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/collapsible.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/collapsible.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/collapsible-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/collapsible-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/collapsible.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/collapsible.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/collapsible-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/collapsible-stimulus.zip.sha256"
     },
     {
       "slug": "color_picker",
@@ -495,10 +495,10 @@
       "markdown_url": "https://railsblocks.com/docs/color-picker.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/color_picker/COLOR_PICKER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/color_picker.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/color_picker.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/color_picker-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/color_picker-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/color_picker.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/color_picker.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/color_picker-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/color_picker-stimulus.zip.sha256"
     },
     {
       "slug": "combobox",
@@ -523,10 +523,10 @@
       "markdown_url": "https://railsblocks.com/docs/combobox.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/combobox/COMBOBOX.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/combobox.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/combobox.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/combobox-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/combobox-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/combobox.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/combobox.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/combobox-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/combobox-stimulus.zip.sha256"
     },
     {
       "slug": "command_palette",
@@ -570,10 +570,10 @@
       "markdown_url": "https://railsblocks.com/docs/confirmation.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/confirmation/CONFIRMATION.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/confirmation.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/confirmation.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/confirmation-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/confirmation-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/confirmation.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/confirmation.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/confirmation-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/confirmation-stimulus.zip.sha256"
     },
     {
       "slug": "context_menu",
@@ -623,10 +623,10 @@
       "markdown_url": "https://railsblocks.com/docs/dark-mode-switcher.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/dark_mode_switcher/DARK_MODE_SWITCHER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dark_mode_switcher.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dark_mode_switcher.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dark_mode_switcher-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dark_mode_switcher-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dark_mode_switcher.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dark_mode_switcher.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dark_mode_switcher-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dark_mode_switcher-stimulus.zip.sha256"
     },
     {
       "slug": "datatable",
@@ -675,10 +675,10 @@
       "markdown_url": "https://railsblocks.com/docs/date-picker.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/date_picker/DATE_PICKER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/date_picker.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/date_picker.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/date_picker-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/date_picker-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/date_picker.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/date_picker.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/date_picker-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/date_picker-stimulus.zip.sha256"
     },
     {
       "slug": "dock",
@@ -702,10 +702,10 @@
       "markdown_url": "https://railsblocks.com/docs/dock.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/dock/DOCK.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dock.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dock.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dock-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/dock-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dock.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dock.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dock-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/dock-stimulus.zip.sha256"
     },
     {
       "slug": "drag_and_drop",
@@ -798,10 +798,10 @@
       "markdown_url": "https://railsblocks.com/docs/emoji-picker.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/emoji_picker/EMOJI_PICKER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/emoji_picker.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/emoji_picker.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/emoji_picker-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/emoji_picker-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/emoji_picker.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/emoji_picker.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/emoji_picker-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/emoji_picker-stimulus.zip.sha256"
     },
     {
       "slug": "feedback",
@@ -825,10 +825,10 @@
       "markdown_url": "https://railsblocks.com/docs/feedback.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/feedback/FEEDBACK.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/feedback.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/feedback.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/feedback-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/feedback-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/feedback.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/feedback.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/feedback-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/feedback-stimulus.zip.sha256"
     },
     {
       "slug": "file_upload",
@@ -851,10 +851,10 @@
       "markdown_url": "https://railsblocks.com/docs/file-upload.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/file_upload/FILE_UPLOAD.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/file_upload.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/file_upload.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/file_upload-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/file_upload-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/file_upload.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/file_upload.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/file_upload-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/file_upload-stimulus.zip.sha256"
     },
     {
       "slug": "forms",
@@ -876,10 +876,10 @@
       "markdown_url": "https://railsblocks.com/docs/forms.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/forms/FORMS.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/forms.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/forms.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/forms-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/forms-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/forms.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/forms.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/forms-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/forms-stimulus.zip.sha256"
     },
     {
       "slug": "infinite_scroll",
@@ -903,10 +903,10 @@
       "markdown_url": "https://railsblocks.com/docs/infinite-scroll.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/infinite_scroll/INFINITE_SCROLL.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/infinite_scroll.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/infinite_scroll.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/infinite_scroll-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/infinite_scroll-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/infinite_scroll.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/infinite_scroll.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/infinite_scroll-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/infinite_scroll-stimulus.zip.sha256"
     },
     {
       "slug": "kanban",
@@ -952,10 +952,10 @@
       "markdown_url": "https://railsblocks.com/docs/kbd.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/kbd/KBD.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/kbd.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/kbd.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/kbd-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/kbd-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/kbd.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/kbd.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/kbd-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/kbd-stimulus.zip.sha256"
     },
     {
       "slug": "lightbox",
@@ -979,10 +979,10 @@
       "markdown_url": "https://railsblocks.com/docs/lightbox.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/lightbox/LIGHTBOX.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/lightbox.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/lightbox.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/lightbox-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/lightbox-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/lightbox.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/lightbox.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/lightbox-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/lightbox-stimulus.zip.sha256"
     },
     {
       "slug": "loading_indicator",
@@ -1002,8 +1002,8 @@
       "markdown_url": "https://railsblocks.com/docs/loading-indicator.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/loading_indicator/LOADING_INDICATOR.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/loading_indicator.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/loading_indicator.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/loading_indicator.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/loading_indicator.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1028,10 +1028,10 @@
       "markdown_url": "https://railsblocks.com/docs/marker.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/marker/MARKER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marker.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marker.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marker-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marker-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marker.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marker.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marker-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marker-stimulus.zip.sha256"
     },
     {
       "slug": "marquee",
@@ -1054,10 +1054,10 @@
       "markdown_url": "https://railsblocks.com/docs/marquee.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/marquee/MARQUEE.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marquee.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marquee.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marquee-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/marquee-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marquee.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marquee.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marquee-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/marquee-stimulus.zip.sha256"
     },
     {
       "slug": "message",
@@ -1080,10 +1080,10 @@
       "markdown_url": "https://railsblocks.com/docs/message.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/message/MESSAGE.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/message.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/message.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/message-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/message-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/message.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/message.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/message-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/message-stimulus.zip.sha256"
     },
     {
       "slug": "modal",
@@ -1128,10 +1128,10 @@
       "markdown_url": "https://railsblocks.com/docs/navbar.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/navbar/NAVBAR.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/navbar.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/navbar.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/navbar-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/navbar-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/navbar.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/navbar.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/navbar-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/navbar-stimulus.zip.sha256"
     },
     {
       "slug": "onboarding_checklist",
@@ -1177,8 +1177,8 @@
       "markdown_url": "https://railsblocks.com/docs/pagination.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/pagination/PAGINATION.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/pagination.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/pagination.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/pagination.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/pagination.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1203,10 +1203,10 @@
       "markdown_url": "https://railsblocks.com/docs/password.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/password/PASSWORD.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/password.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/password.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/password-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/password-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/password.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/password.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/password-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/password-stimulus.zip.sha256"
     },
     {
       "slug": "popover",
@@ -1230,10 +1230,10 @@
       "markdown_url": "https://railsblocks.com/docs/popover.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/popover/POPOVER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/popover.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/popover.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/popover-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/popover-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/popover.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/popover.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/popover-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/popover-stimulus.zip.sha256"
     },
     {
       "slug": "progress",
@@ -1253,8 +1253,8 @@
       "markdown_url": "https://railsblocks.com/docs/progress.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/progress/PROGRESS.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/progress.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/progress.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/progress.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/progress.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1278,10 +1278,10 @@
       "markdown_url": "https://railsblocks.com/docs/radio.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/radio/RADIO.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/radio.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/radio.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/radio-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/radio-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/radio.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/radio.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/radio-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/radio-stimulus.zip.sha256"
     },
     {
       "slug": "resize",
@@ -1304,10 +1304,10 @@
       "markdown_url": "https://railsblocks.com/docs/resize.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/resize/RESIZE.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/resize.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/resize.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/resize-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/resize-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/resize.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/resize.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/resize-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/resize-stimulus.zip.sha256"
     },
     {
       "slug": "scroll_area",
@@ -1330,10 +1330,10 @@
       "markdown_url": "https://railsblocks.com/docs/scroll-area.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/scroll_area/SCROLL_AREA.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/scroll_area.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/scroll_area.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/scroll_area-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/scroll_area-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/scroll_area.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/scroll_area.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/scroll_area-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/scroll_area-stimulus.zip.sha256"
     },
     {
       "slug": "select",
@@ -1358,10 +1358,10 @@
       "markdown_url": "https://railsblocks.com/docs/select.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/select/SELECT.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/select.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/select.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/select-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/select-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/select.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/select.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/select-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/select-stimulus.zip.sha256"
     },
     {
       "slug": "separator",
@@ -1381,8 +1381,8 @@
       "markdown_url": "https://railsblocks.com/docs/separator.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/separator/SEPARATOR.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/separator.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/separator.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/separator.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/separator.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1408,10 +1408,10 @@
       "markdown_url": "https://railsblocks.com/docs/sidebar.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/sidebar/SIDEBAR.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sidebar.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sidebar.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sidebar-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sidebar-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sidebar.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sidebar.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sidebar-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sidebar-stimulus.zip.sha256"
     },
     {
       "slug": "skeleton",
@@ -1431,8 +1431,8 @@
       "markdown_url": "https://railsblocks.com/docs/skeleton.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/skeleton/SKELETON.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/skeleton.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/skeleton.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/skeleton.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/skeleton.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1479,10 +1479,10 @@
       "markdown_url": "https://railsblocks.com/docs/slider.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/slider/SLIDER.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/slider.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/slider.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/slider-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/slider-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/slider.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/slider.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/slider-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/slider-stimulus.zip.sha256"
     },
     {
       "slug": "sound",
@@ -1505,10 +1505,10 @@
       "markdown_url": "https://railsblocks.com/docs/sound.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/sound/SOUND.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sound.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sound.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sound-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/sound-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sound.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sound.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sound-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/sound-stimulus.zip.sha256"
     },
     {
       "slug": "stepper",
@@ -1550,8 +1550,8 @@
       "markdown_url": "https://railsblocks.com/docs/switch.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/switch/SWITCH.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/switch.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/switch.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/switch.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/switch.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1573,8 +1573,8 @@
       "markdown_url": "https://railsblocks.com/docs/table.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/table/TABLE.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/table.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/table.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/table.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/table.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1618,8 +1618,8 @@
       "markdown_url": "https://railsblocks.com/docs/testimonial.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/testimonial/TESTIMONIAL.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/testimonial.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/testimonial.zip.sha256",
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/testimonial.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/testimonial.zip.sha256",
       "stimulus_package_url": null,
       "stimulus_checksum_url": null
     },
@@ -1644,10 +1644,10 @@
       "markdown_url": "https://railsblocks.com/docs/toast.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/toast/TOAST.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toast.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toast.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toast-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toast-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toast.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toast.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toast-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toast-stimulus.zip.sha256"
     },
     {
       "slug": "toggle",
@@ -1670,10 +1670,10 @@
       "markdown_url": "https://railsblocks.com/docs/toggle.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/toggle/TOGGLE.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toggle.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toggle.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toggle-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/toggle-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toggle.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toggle.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toggle-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/toggle-stimulus.zip.sha256"
     },
     {
       "slug": "tooltip",
@@ -1697,10 +1697,10 @@
       "markdown_url": "https://railsblocks.com/docs/tooltip.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/tooltip/TOOLTIP.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tooltip.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tooltip.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tooltip-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tooltip-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tooltip.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tooltip.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tooltip-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tooltip-stimulus.zip.sha256"
     },
     {
       "slug": "tree_view",
@@ -1724,10 +1724,10 @@
       "markdown_url": "https://railsblocks.com/docs/tree-view.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/tree_view/TREE_VIEW.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tree_view.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tree_view.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tree_view-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/tree_view-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tree_view.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tree_view.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tree_view-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/tree_view-stimulus.zip.sha256"
     },
     {
       "slug": "two_factor",
@@ -1750,10 +1750,10 @@
       "markdown_url": "https://railsblocks.com/docs/two-factor.md",
       "public_markdown_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/components/two_factor/TWO_FACTOR.md",
       "upgrade_url": null,
-      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/two_factor.zip",
-      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/two_factor.zip.sha256",
-      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/two_factor-stimulus.zip",
-      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.14/two_factor-stimulus.zip.sha256"
+      "package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/two_factor.zip",
+      "checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/two_factor.zip.sha256",
+      "stimulus_package_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/two_factor-stimulus.zip",
+      "stimulus_checksum_url": "https://raw.githubusercontent.com/Rails-Blocks/components/main/packages/0.1.15/two_factor-stimulus.zip.sha256"
     }
   ]
 }
