@@ -761,12 +761,6 @@ em-emoji-picker {
   justify-content: center;
 }
 
-/* Always room for six weeks, so the calendar keeps its height from one month to the next */
-[data-vc="calendar"] [data-vc="dates"] {
-  min-height: calc(6 * (var(--dp-cell) + 2px));
-  align-content: start;
-}
-
 [data-vc="calendar"] [data-vc-week-day] {
   min-width: 0;
 }
@@ -951,12 +945,19 @@ em-emoji-picker {
   }
 }
 
-/* Week numbers */
+/* Week numbers: same spacing as the weekday labels and the rows of days, so each lines up with its week */
 [data-vc="calendar"] [data-vc-week-numbers="title"] {
   min-height: 2rem;
+  margin-bottom: 0.125rem;
   color: var(--dp-muted);
   font-size: 0.75rem;
   font-weight: 500;
+}
+
+[data-vc="calendar"] [data-vc-week-numbers="content"] {
+  row-gap: 0;
+  padding-block: 0;
+  align-content: start;
 }
 
 [data-vc="calendar"] [data-vc-week-number] {
