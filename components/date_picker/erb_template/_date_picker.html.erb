@@ -1,149 +1,191 @@
-<%
-# Date Picker Component - Shared Partial
-#
-# A flexible date/datetime picker component with support for single dates, ranges,
-# time selection, and various display modes.
-#
-# @param id [String] Unique identifier for the date picker input (auto-generated if not provided)
-# @param name [String] Name attribute for the input field (optional)
-# @param value [String] Initial selected date value in YYYY-MM-DD format (optional)
-# @param placeholder [String] Placeholder text for the input field (default: "Select date...")
-# @param range [Boolean] Enable date range selection mode (default: false)
-# @param timepicker [Boolean] Enable time selection alongside date (default: false)
-# @param time_only [Boolean] Show only time picker, no date selection (default: false)
-# @param week_picker [Boolean] Enable week selection mode (default: false)
-# @param inline [Boolean] Display calendar inline, always visible (default: false)
-# @param date_format [String] Date display format, e.g., 'MM/dd/yyyy' (optional)
-# @param time_format [String] Time display format, e.g., 'hh:mm AA' (optional)
-# @param min_date [String] Minimum selectable date in YYYY-MM-DD format (optional)
-# @param max_date [String] Maximum selectable date in YYYY-MM-DD format (optional)
-# @param disabled_dates [Array<String>] Array of disabled dates in YYYY-MM-DD format (optional)
-# @param start_view [String] Initial calendar view: 'days', 'months', 'years' (default: 'days')
-# @param min_view [String] Minimum navigable view: 'days', 'months', 'years' (default: 'days')
-# @param placement [String] Dropdown placement relative to input (default: 'bottom-start')
-# @param show_today_button [Boolean] Show 'Today' button in calendar (default: false)
-# @param show_clear_button [Boolean] Show 'Clear' button in calendar (default: false)
-# @param show_this_month_button [Boolean] Show 'This month' button (default: false)
-# @param show_this_year_button [Boolean] Show 'This year' button (default: false)
-# @param min_hours [Integer] Minimum selectable hour for timepicker (optional)
-# @param max_hours [Integer] Maximum selectable hour for timepicker (optional)
-# @param minutes_step [Integer] Minutes increment step for timepicker (optional)
-# @param readonly [Boolean] Make input readonly (default: true)
-# @param required [Boolean] Make input required (default: false)
-# @param disabled [Boolean] Disable the input (default: false)
-# @param show_icon [Boolean] Show calendar/clock icon in input (default: true)
-# @param input_class [String] Additional CSS classes for the input (optional)
-# @param classes [String] Additional CSS classes for the wrapper (optional)
+<%#
+  Date Picker Component
+  A text field with a calendar popover (or an inline calendar), powered by the date-picker Stimulus
+  controller and Vanilla Calendar Pro. People can type ("next friday", "Dec 24") or pick; the form
+  submits an ISO value ("2026-12-05", "2026-12-05T14:30", "2026-12-01/2026-12-07"…).
 
-id ||= "date_picker_#{SecureRandom.hex(4)}"
-name ||= nil
-value ||= nil
-placeholder ||= "Select date..."
-range ||= false
-timepicker ||= false
-time_only ||= false
-week_picker ||= false
-inline ||= false
-date_format ||= nil
-time_format ||= nil
-min_date ||= nil
-max_date ||= nil
-disabled_dates ||= []
-start_view ||= "days"
-min_view ||= "days"
-placement ||= "bottom-start"
-show_today_button ||= false
-show_clear_button ||= false
-show_this_month_button ||= false
-show_this_year_button ||= false
-min_hours ||= nil
-max_hours ||= nil
-minutes_step ||= nil
-readonly = local_assigns.fetch(:readonly, true)
-required ||= false
-disabled ||= false
-show_icon = local_assigns.fetch(:show_icon, true)
-input_class ||= ""
-classes ||= ""
-
-# Format value if it's a Date/Time object
-formatted_value = case value
-                  when Date
-                    value.strftime("%Y-%m-%d")
-                  when Time, DateTime
-                    timepicker || time_only ? value.strftime("%Y-%m-%d %H:%M") : value.strftime("%Y-%m-%d")
-                  when Array
-                    value.map { |v| v.respond_to?(:strftime) ? v.strftime("%Y-%m-%d") : v }.to_json
-                  else
-                    value
-                  end
-
-# Build wrapper classes
-wrapper_classes = ["relative"]
-wrapper_classes << (inline ? "" : "w-full max-w-sm")
-wrapper_classes << classes if classes.present?
-wrapper_class_string = wrapper_classes.compact.reject(&:empty?).join(" ")
-
-# Build input classes
-input_classes = ["block w-full rounded-lg border-0 px-3 py-2 text-neutral-900 shadow-sm ring-1 ring-inset ring-neutral-300 placeholder:text-neutral-500 focus:ring-2 focus:ring-neutral-600 outline-hidden dark:bg-neutral-700 dark:ring-neutral-600 dark:placeholder-neutral-300 dark:text-white dark:focus:ring-neutral-500 text-base/6 sm:text-sm/6"]
-input_classes << "pr-10" if show_icon && !inline
-input_classes << "hidden" if inline
-input_classes << input_class if input_class.present?
-input_class_string = input_classes.compact.reject(&:empty?).join(" ")
+  Optional locals:
+    - name: String (default: nil) - Field name, e.g. "task[due_on]". The form submits the ISO value under it.
+            In :multiple mode, a name ending in "[]" submits one field per date.
+    - label: String (default: nil) - Visible label
+    - mode: Symbol (default: :date) - :date, :range, :multiple, :datetime, :time, :week, :month or :year
+    - value: Date, Time, String, Range, Array (default: nil) - Initial value: a Date or Time, a Range or two-item Array
+             for :range, an Array for :multiple, or an ISO string ("2026-12-05", "2026-12-05T14:30", "2026-W49", "2026-12", "14:30")
+    - id: String (default: derived from name) - Input id
+    - placeholder: String (default: depends on the mode) - Placeholder text
+    - hint: String (default: nil) - Help text under the field
+    - error: String (default: nil) - Server-side error shown under the field; marks the input invalid
+    - inline: Boolean (default: false) - Always-visible calendar instead of a popover
+    - start_name: String (default: nil) - :range only, submit the start date in its own field, e.g. "trip[starts_on]"
+    - end_name: String (default: nil) - :range only, submit the end date in its own field, e.g. "trip[ends_on]"
+    - months: Integer (default: 1) - Months shown side by side, one on small screens
+    - format: String (default: "medium") - "short", "medium", "long", "full", "iso" or tokens like "dd/MM/yyyy"
+    - locale: String (default: <html lang>) - Locale for names, formats and typing, e.g. "fr-FR"
+    - first_weekday: Integer (default: from the locale) - 0 = Sunday … 6 = Saturday
+    - hour_cycle: Integer (default: from the locale) - 12 or 24
+    - min: Date, String (default: nil) - Earliest selectable date
+    - max: Date, String (default: nil) - Latest selectable date
+    - disabled_dates: Array (default: []) - Dates or ranges (Date, "2026-12-25", Date..Date) that can't be picked
+    - disabled_weekdays: Array (default: []) - Weekdays that can't be picked, e.g. [0, 6] for weekends
+    - min_time: String (default: nil) - Earliest time for :time and :datetime, e.g. "09:00"
+    - max_time: String (default: nil) - Latest time for :time and :datetime, e.g. "17:00"
+    - minute_step: Integer (default: 15) - Minutes between time slots
+    - week_numbers: Boolean (default: false) - Show ISO week numbers (always on in :week mode)
+    - today_button: Boolean (default: false) - Footer button for today, now, this week, this month or this year
+    - clear_button: Boolean (default: false) - Footer button that clears the value
+    - close_on_select: Boolean (default: true) - Close the popover once a value is complete
+    - placement: String (default: "bottom-start") - Popover placement, e.g. "top-start"
+    - caption: :label or :dropdown (default: :label) - :dropdown shows month and year selects, for dates far away like birthdays
+    - required: Boolean (default: false) - Required field
+    - disabled: Boolean (default: false) - Disabled field
+    - classes: String (default: nil) - Additional CSS classes for the wrapper
+    - input_class: String (default: nil) - Additional CSS classes for the input
+    - html_options: Hash (default: {}) - Other HTML attributes for the wrapper (id, data, …)
 %>
 
-<div class="<%= wrapper_class_string %>"
-     data-controller="date-picker"
-     data-date-picker-placement-value="<%= placement %>"
-     data-date-picker-start-view-value="<%= start_view %>"
-     data-date-picker-min-view-value="<%= min_view %>"
-     <% if range %>data-date-picker-range-value="true"<% end %>
-     <% if timepicker %>data-date-picker-timepicker-value="true"<% end %>
-     <% if time_only %>data-date-picker-time-only-value="true"<% end %>
-     <% if week_picker %>data-date-picker-week-picker-value="true"<% end %>
-     <% if inline %>data-date-picker-inline-value="true"<% end %>
-     <% if show_today_button %>data-date-picker-show-today-button-value="true"<% end %>
-     <% if show_clear_button %>data-date-picker-show-clear-button-value="true"<% end %>
-     <% if show_this_month_button %>data-date-picker-show-this-month-button-value="true"<% end %>
-     <% if show_this_year_button %>data-date-picker-show-this-year-button-value="true"<% end %>
-     <% if formatted_value.present? %>data-date-picker-initial-date-value="<%= formatted_value.is_a?(String) && formatted_value.start_with?("[") ? formatted_value : formatted_value %>"<% end %>
-     <% if date_format.present? %>data-date-picker-date-format-value="<%= date_format %>"<% end %>
-     <% if time_format.present? %>data-date-picker-time-format-value="<%= time_format %>"<% end %>
-     <% if min_date.present? %>data-date-picker-min-date-value="<%= min_date.respond_to?(:strftime) ? min_date.strftime('%Y-%m-%d') : min_date %>"<% end %>
-     <% if max_date.present? %>data-date-picker-max-date-value="<%= max_date.respond_to?(:strftime) ? max_date.strftime('%Y-%m-%d') : max_date %>"<% end %>
-     <% if disabled_dates.any? %>data-date-picker-disabled-dates-value="<%= disabled_dates.to_json %>"<% end %>
-     <% if min_hours.present? %>data-date-picker-min-hours-value="<%= min_hours %>"<% end %>
-     <% if max_hours.present? %>data-date-picker-max-hours-value="<%= max_hours %>"<% end %>
-     <% if minutes_step.present? %>data-date-picker-minutes-step-value="<%= minutes_step %>"<% end %>>
+<%
+  modes = %i[date range multiple datetime time week month year]
+  placements = %w[top top-start top-end bottom bottom-start bottom-end left left-start left-end right right-start right-end]
+  placeholders = { date: "Pick or type a date", range: "Pick or type a date range", multiple: "Pick one or more dates",
+                   datetime: "Pick or type a date and time", time: "Pick or type a time", week: "Pick a week",
+                   month: "Pick a month", year: "Pick a year" }
 
-  <input id="<%= id %>"
-         <% if name.present? %>name="<%= name %>"<% end %>
-         <% if formatted_value.present? && !formatted_value.to_s.start_with?("[") %>value="<%= formatted_value %>"<% end %>
-         <%= "readonly" if readonly %>
-         <%= "required" if required %>
-         <%= "disabled" if disabled %>
-         data-date-picker-target="input"
-         placeholder="<%= placeholder %>"
-         class="<%= input_class_string %>">
+  mode = local_assigns.fetch(:mode, :date).to_sym
+  raise ArgumentError, "mode must be one of #{modes.join(', ')}" unless modes.include?(mode)
 
-  <% if show_icon && !inline %>
-    <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center justify-center opacity-80">
-      <% if time_only %>
-        <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 18 18">
-          <g fill="currentColor">
-            <path d="M9,1C4.589,1,1,4.589,1,9s3.589,8,8,8,8-3.589,8-8S13.411,1,9,1Zm0,14.5c-3.584,0-6.5-2.916-6.5-6.5S5.416,2.5,9,2.5s6.5,2.916,6.5,6.5-2.916,6.5-6.5,6.5Z"></path>
-            <path d="M12.25,8.25h-2.5V5c0-.414-.336-.75-.75-.75s-.75,.336-.75,.75v4c0,.414,.336,.75,.75,.75h3.25c.414,0,.75-.336,.75-.75s-.336-.75-.75-.75Z"></path>
-          </g>
-        </svg>
-      <% else %>
-        <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 18 18">
-          <g fill="currentColor">
-            <path d="M5.75,3.5c-.414,0-.75-.336-.75-.75V.75c0-.414,.336-.75,.75-.75s.75,.336,.75,.75V2.75c0,.414-.336,.75-.75,.75Z"></path>
-            <path d="M12.25,3.5c-.414,0-.75-.336-.75-.75V.75c0-.414,.336-.75,.75-.75s.75,.336,.75,.75V2.75c0,.414-.336,.75-.75,.75Z"></path>
-            <path d="M13.75,2H4.25c-1.517,0-2.75,1.233-2.75,2.75V13.25c0,1.517,1.233,2.75,2.75,2.75H13.75c1.517,0,2.75-1.233,2.75-2.75V4.75c0-1.517-1.233-2.75-2.75-2.75Zm0,12.5H4.25c-.689,0-1.25-.561-1.25-1.25V7H15v6.25c0,.689-.561,1.25-1.25,1.25Z"></path>
-          </g>
-        </svg>
-      <% end %>
-    </div>
+  name = local_assigns[:name].presence&.to_s
+  label = local_assigns[:label].presence
+  value = local_assigns[:value]
+  input_id = local_assigns[:id].presence || (name ? name.delete_suffix("[]").delete("]").tr("^-a-zA-Z0-9:.", "_") : "date_picker_#{SecureRandom.hex(4)}")
+  label_id = "#{input_id}_label"
+  placeholder = local_assigns[:placeholder] || placeholders[mode]
+  hint = local_assigns[:hint].presence
+  hint_id = "#{input_id}_hint" if hint
+  error = local_assigns[:error].presence
+  error_id = "#{input_id}_error" if error
+  inline = local_assigns.fetch(:inline, false)
+  start_name = local_assigns[:start_name].presence if mode == :range
+  end_name = local_assigns[:end_name].presence if mode == :range
+  months = local_assigns.fetch(:months, 1).to_i
+  placement = local_assigns.fetch(:placement, "bottom-start").to_s
+  placement = "bottom-start" unless placements.include?(placement)
+  required = local_assigns.fetch(:required, false)
+  disabled = local_assigns.fetch(:disabled, false)
+  html_options = local_assigns.fetch(:html_options, {})
+
+  iso_date = ->(date) { date.blank? ? nil : (date.respond_to?(:strftime) ? date.to_date.iso8601 : date.to_s) }
+  iso_value =
+    if value.blank? then ""
+    elsif value.is_a?(String) || value.is_a?(Integer) then value.to_s
+    else
+      case mode
+      when :range
+        dates = value.is_a?(Range) ? [value.begin, value.end] : Array.wrap(value)
+        dates.compact.first(2).map { |date| iso_date.call(date) }.join("/")
+      when :multiple then Array.wrap(value).map { |date| iso_date.call(date) }.join(",")
+      when :datetime then value.respond_to?(:hour) ? value.strftime("%Y-%m-%dT%H:%M") : iso_date.call(value)
+      when :time then value.strftime("%H:%M")
+      when :week then value.strftime("%G-W%V")
+      when :month then value.strftime("%Y-%m")
+      when :year then value.strftime("%Y")
+      else iso_date.call(value)
+      end
+    end
+  range_dates = iso_value.split("/").then { |start, finish| [start, finish || start] }
+
+  array_field = mode == :multiple && name.to_s.end_with?("[]")
+  range_fields = start_name.present? || end_name.present?
+  hidden_field = name.present? && !array_field && !range_fields
+  disabled_dates = Array.wrap(local_assigns[:disabled_dates]).map { |entry| entry.is_a?(Range) ? "#{iso_date.call(entry.begin)}:#{iso_date.call(entry.end)}" : iso_date.call(entry) }
+  disabled_weekdays = Array.wrap(local_assigns[:disabled_weekdays]).map(&:to_i)
+
+  data = {}
+  data[:date_picker_mode_value] = mode unless mode == :date
+  data[:date_picker_initial_value] = iso_value if iso_value.present?
+  data[:date_picker_inline_value] = true if inline
+  data[:date_picker_months_value] = months if months > 1
+  data[:date_picker_format_value] = local_assigns[:format] if local_assigns[:format].present?
+  data[:date_picker_locale_value] = local_assigns[:locale] if local_assigns[:locale].present?
+  data[:date_picker_first_weekday_value] = local_assigns[:first_weekday] unless local_assigns[:first_weekday].nil?
+  data[:date_picker_hour_cycle_value] = local_assigns[:hour_cycle] if local_assigns[:hour_cycle]
+  data[:date_picker_min_value] = iso_date.call(local_assigns[:min]) if local_assigns[:min].present?
+  data[:date_picker_max_value] = iso_date.call(local_assigns[:max]) if local_assigns[:max].present?
+  data[:date_picker_disabled_dates_value] = disabled_dates.to_json if disabled_dates.any?
+  data[:date_picker_disabled_weekdays_value] = disabled_weekdays.to_json if disabled_weekdays.any?
+  data[:date_picker_min_time_value] = local_assigns[:min_time] if local_assigns[:min_time].present?
+  data[:date_picker_max_time_value] = local_assigns[:max_time] if local_assigns[:max_time].present?
+  data[:date_picker_minute_step_value] = local_assigns[:minute_step] if local_assigns[:minute_step]
+  data[:date_picker_week_numbers_value] = true if local_assigns[:week_numbers]
+  data[:date_picker_today_button_value] = true if local_assigns[:today_button]
+  data[:date_picker_clear_button_value] = true if local_assigns[:clear_button]
+  data[:date_picker_close_on_select_value] = false unless local_assigns.fetch(:close_on_select, true)
+  data[:date_picker_placement_value] = placement unless placement == "bottom-start"
+  data[:date_picker_caption_value] = "dropdown" if local_assigns[:caption].to_s == "dropdown"
+
+  wrapper_options = html_options.deep_dup
+  wrapper_options[:class] = [inline ? "inline-flex max-w-full flex-col rounded-xl border border-black/10 bg-white shadow-xs dark:border-white/10 dark:bg-neutral-800" : "w-full max-w-sm", local_assigns[:classes], wrapper_options[:class]].compact_blank.join(" ")
+  if inline && label
+    wrapper_options[:role] ||= "group"
+    wrapper_options[:"aria-labelledby"] ||= label_id
+  end
+  wrapper_options[:data] = data.merge(wrapper_options.fetch(:data, {}))
+  wrapper_options[:data][:controller] = ["date-picker", html_options.dig(:data, :controller)].compact_blank.join(" ")
+
+  label_classes = "mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-200"
+  input_classes = ["block w-full rounded-lg border-0 py-2 pl-3 pr-10 text-neutral-900 shadow-sm ring-1 ring-inset ring-neutral-300 placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-600 outline-hidden aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-500 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-500 disabled:ring-neutral-200 dark:bg-neutral-700 dark:text-white dark:ring-neutral-600 dark:placeholder-neutral-400 dark:focus:ring-neutral-500 dark:disabled:bg-neutral-800 dark:disabled:text-neutral-400 dark:disabled:ring-neutral-700 text-base/6 sm:text-sm/6", local_assigns[:input_class]].compact_blank.join(" ")
+  described_by = [error_id, hint_id].compact.join(" ").presence
+%>
+<% hidden_fields = capture do %>
+  <% if hidden_field %>
+    <input type="hidden" name="<%= name %>" value="<%= iso_value %>" data-date-picker-target="hiddenInput">
   <% end %>
-</div>
+  <% if start_name %>
+    <input type="hidden" name="<%= start_name %>" value="<%= range_dates.first %>" data-date-picker-target="startInput">
+  <% end %>
+  <% if end_name %>
+    <input type="hidden" name="<%= end_name %>" value="<%= range_dates.last %>" data-date-picker-target="endInput">
+  <% end %>
+<% end %>
+<% messages = capture do %>
+  <% if error %>
+    <p id="<%= error_id %>" class="mt-1.5 text-xs text-red-600 dark:text-red-400"><%= error %></p>
+  <% end %>
+  <% if hint %>
+    <p id="<%= hint_id %>" class="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400"><%= hint %></p>
+  <% end %>
+<% end %>
+<% if inline %>
+  <div class="inline-flex max-w-full flex-col">
+    <% if label %>
+      <span id="<%= label_id %>" class="<%= label_classes %>"><%= label %></span>
+    <% end %>
+    <%= tag.div(**wrapper_options) do %>
+      <%# The calendar renders here %>
+      <%= hidden_fields %>
+    <% end %>
+    <%= messages %>
+  </div>
+<% else %>
+  <%= tag.div(**wrapper_options) do %>
+    <% if label %>
+      <label for="<%= input_id %>" class="<%= label_classes %>"><%= label %></label>
+    <% end %>
+    <div class="relative">
+      <%= tag.input(type: "text", id: input_id, name: (name if array_field), placeholder: placeholder,
+                    required: required, disabled: disabled, autocomplete: "off",
+                    "aria-invalid": ("true" if error), "aria-describedby": described_by,
+                    class: input_classes, data: { date_picker_target: "input" }) %>
+      <%= hidden_fields %>
+      <button type="button" data-date-picker-target="toggle" data-action="date-picker#toggle"
+              aria-label="<%= mode == :time ? "Open time list" : "Open calendar" %>"<%= " disabled" if disabled %>
+              class="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-2.5 text-neutral-500 hover:text-neutral-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-600 disabled:pointer-events-none disabled:opacity-50 dark:text-neutral-400 dark:hover:text-white">
+        <% if mode == :time %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 18 18" aria-hidden="true"><g fill="currentColor"><path d="M9,1C4.589,1,1,4.589,1,9s3.589,8,8,8,8-3.589,8-8S13.411,1,9,1Zm0,14.5c-3.584,0-6.5-2.916-6.5-6.5S5.416,2.5,9,2.5s6.5,2.916,6.5,6.5-2.916,6.5-6.5,6.5Z"></path><path d="M12.25,8.25h-2.5V5c0-.414-.336-.75-.75-.75s-.75,.336-.75,.75v4c0,.414,.336,.75,.75,.75h3.25c.414,0,.75-.336,.75-.75s-.336-.75-.75-.75Z"></path></g></svg>
+        <% else %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 18 18" aria-hidden="true"><g fill="currentColor"><path d="M5.75,3.5c-.414,0-.75-.336-.75-.75V.75c0-.414,.336-.75,.75-.75s.75,.336,.75,.75V2.75c0,.414-.336,.75-.75,.75Z"></path><path d="M12.25,3.5c-.414,0-.75-.336-.75-.75V.75c0-.414,.336-.75,.75-.75s.75,.336,.75,.75V2.75c0,.414-.336,.75-.75,.75Z"></path><path d="M13.75,2H4.25c-1.517,0-2.75,1.233-2.75,2.75V13.25c0,1.517,1.233,2.75,2.75,2.75H13.75c1.517,0,2.75-1.233,2.75-2.75V4.75c0-1.517-1.233-2.75-2.75-2.75Zm0,12.5H4.25c-.689,0-1.25-.561-1.25-1.25V7H15v6.25c0,.689-.561,1.25-1.25,1.25Z"></path></g></svg>
+        <% end %>
+      </button>
+    </div>
+    <%= messages %>
+  <% end %>
+<% end %>

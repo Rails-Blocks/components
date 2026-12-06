@@ -5,12 +5,12 @@
     {
       "path": "date_picker/component.rb",
       "relative_path": "component.rb",
-      "checksum": "0c1d8ff3fde7ee9a64cb40a453cc4c0178dc0ee08fcd8c3533ae60f4166a4a6f"
+      "checksum": "e54c32117ee0342fa5d4da2d654013dd5c051ac3d8ff2f90e7ee799bca46b2ce"
     },
     {
       "path": "date_picker/component.html.erb",
       "relative_path": "component.html.erb",
-      "checksum": "ec479c8b021bb8391c8bc89f7e2de40c7578323f2cd567741fbc80caf32e4991"
+      "checksum": "9430cad0a32949ea36f1655e76b2cefb3c05593cb477b92c91dfe63604ef0a16"
     }
   ]
 }
