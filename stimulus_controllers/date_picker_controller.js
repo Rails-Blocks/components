@@ -48,7 +48,7 @@ const KEYBOARD_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" stroke="currentColor"><rect x="1.75" y="3.75" width="14.5" height="10.5" rx="2" ry="2"></rect><line x1="11.25" y1="11.25" x2="6.75" y2="11.25"></line><rect x="6.875" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="4.125" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="9.625" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="12.375" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="5.5" y="6" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="8.25" y="6" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="11" y="6" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect></g></svg>';
 
 export default class extends Controller {
-  static targets = ["input", "hiddenInput", "startInput", "endInput", "popover", "calendar", "time", "toggle", "output"];
+  static targets = ["input", "hiddenInput", "startInput", "endInput", "popover", "calendar", "time", "toggle", "output", "error"];
 
   static values = {
     mode: { type: String, default: "date" }, // date | range | multiple | datetime | time | week | month | year
@@ -106,7 +106,14 @@ export default class extends Controller {
     this._listen(this.coarsePointer, "change", () => this._updateInputMode());
     this._updateInputMode();
     const form = this.element.closest("form");
-    if (form) this._listen(form, "reset", () => setTimeout(() => this._resetTo(this.startingValue)));
+    if (form) {
+      this._listen(form, "reset", () =>
+        setTimeout(() => {
+          this._resetTo(this.startingValue);
+          this._restoreServerError(); // back to the submitted value, so its error applies again
+        })
+      );
+    }
     this.connected = true;
   }
 
@@ -251,6 +258,7 @@ export default class extends Controller {
     this.time = null;
     this.rangeAnchor = null;
     this._syncCalendar({ jump: false });
+    this._highlightTimeSlot();
     this._render();
     this.close({ focusInput: true });
   }
@@ -286,6 +294,9 @@ export default class extends Controller {
         this.dates = [today];
     }
     this._syncCalendar();
+    // Inline pickers stay open, so show the new slot in the time list
+    this._highlightTimeSlot();
+    this._scrollSelectedSlotIntoView();
     this._render();
     this.close({ focusInput: true });
   }
@@ -917,7 +928,13 @@ export default class extends Controller {
     if (!this.dates.length) {
       if (!this._isDateAllowed(this._today())) return; // keep the time, wait for a day
       this.dates = [this._today()];
-      this.calendar.set({ selectedDates: this._calendarSelection() }, { dates: true, month: false, year: false, time: false });
+      // Showing the day re-renders the calendar, sliders included, which would end the drag:
+      // wait until the slider is released ("change") to do it
+      this.calendarElement.addEventListener(
+        "change",
+        () => this.calendar.set({ selectedDates: this._calendarSelection() }, { dates: true, month: false, year: false, time: false }),
+        { once: true }
+      );
     }
     this._render();
   }
@@ -1491,9 +1508,32 @@ export default class extends Controller {
     this.committedTime = this.time;
     if (silent || !changed) return;
 
+    this._clearServerError();
     const changeTarget = this.hasHiddenInputTarget ? this.hiddenInputTarget : this.input;
     changeTarget?.dispatchEvent(new Event("change", { bubbles: true }));
     this.dispatch("change", { detail: { value: iso, display, dates: [...this.dates], time: this._timeString(this.time) } });
+  }
+
+  // An error your server rendered (data-date-picker-target="error") describes the value that was
+  // submitted: once a new value is picked it no longer applies, so hide it and unmark the input
+  _clearServerError() {
+    if (!this.errorTargets.some((error) => !error.hidden)) return;
+    const ids = this.errorTargets.map((error) => error.id).filter(Boolean);
+    this.errorTargets.forEach((error) => (error.hidden = true));
+    if (!this.hasInputTarget || this.flaggedInvalid) return;
+    this.serverError = { invalid: this.inputTarget.getAttribute("aria-invalid"), describedBy: this.inputTarget.getAttribute("aria-describedby") };
+    this.inputTarget.removeAttribute("aria-invalid");
+    const describedBy = (this.inputTarget.getAttribute("aria-describedby") || "").split(" ").filter((id) => id && !ids.includes(id));
+    describedBy.length ? this.inputTarget.setAttribute("aria-describedby", describedBy.join(" ")) : this.inputTarget.removeAttribute("aria-describedby");
+  }
+
+  _restoreServerError() {
+    if (!this.serverError) return;
+    this.errorTargets.forEach((error) => (error.hidden = false));
+    const { invalid, describedBy } = this.serverError;
+    if (invalid) this.inputTarget.setAttribute("aria-invalid", invalid);
+    if (describedBy) this.inputTarget.setAttribute("aria-describedby", describedBy);
+    this.serverError = null;
   }
 
   _renderArrayFields() {

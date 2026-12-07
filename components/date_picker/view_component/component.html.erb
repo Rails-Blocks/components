@@ -11,7 +11,7 @@
 <% end %>
 <% messages = capture do %>
   <% if error %>
-    <p id="<%= error_id %>" class="<%= self.class::ERROR_CLASSES %>"><%= error %></p>
+    <p id="<%= error_id %>" data-date-picker-target="error" class="<%= self.class::ERROR_CLASSES %>"><%= error %></p>
   <% end %>
   <% if hint %>
     <p id="<%= hint_id %>" class="<%= self.class::HINT_CLASSES %>"><%= hint %></p>
