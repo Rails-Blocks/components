@@ -397,7 +397,7 @@ export function sniperLinkFor(email, { from = "", subject = "", newerThan = "", 
 }
 
 export default class extends Controller {
-  static targets = ["input", "link", "label", "icon", "fallback", "form", "success"];
+  static targets = ["input", "link", "label", "icon", "fallback", "form", "success", "copyStatus"];
 
   static values = {
     // The address to link to. Set it from the server, or let update/reveal fill it.
@@ -447,6 +447,36 @@ export default class extends Controller {
       this.inputTarget.focus();
       this.inputTarget.select();
     }
+  }
+
+  // Copies your sender so people can search their inbox for it, e.g. a
+  // "hello@example.com" button in the fallback. Copies the button's
+  // data-sniper-link-text-param when set, otherwise the from value. The button
+  // gets data-copied for 2 seconds (style it with group-data-copied:) and the
+  // copyStatus target, an aria-live region next to it, announces "Copied".
+  async copy(event) {
+    const button = event.currentTarget;
+    const text = (event.params?.text || this.fromValue).trim();
+    if (!text) return;
+
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      return; // No clipboard access (e.g. plain http): the address stays selectable.
+    }
+
+    clearTimeout(this.copiedTimeout);
+    button.dataset.copied = "";
+    this.copyStatusTargets.forEach((element) => (element.textContent = "Copied"));
+
+    this.copiedTimeout = setTimeout(() => {
+      delete button.dataset.copied;
+      this.copyStatusTargets.forEach((element) => (element.textContent = ""));
+    }, 2000);
+  }
+
+  disconnect() {
+    clearTimeout(this.copiedTimeout);
   }
 
   // ---- Rendering -----------------------------------------------------------

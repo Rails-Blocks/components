@@ -102,7 +102,7 @@ For live input (`input->sniper-link#update`) and reveal-after-submit forms (`sni
 
 ### Targets
 
-`link` (hidden until a provider matches), `label`, `icon`, `fallback` (shown when none matches), `input`, `form` and `success`.
+`link` (hidden until a provider matches), `label`, `icon`, `fallback` (shown when none matches), `input`, `form`, `success` and `copyStatus` (an `aria-live` region that says "Copied").
 
 ### Actions and events
 
@@ -111,6 +111,7 @@ For live input (`input->sniper-link#update`) and reveal-after-submit forms (`sni
 | `sniper-link#update` | Reads the `input` target |
 | `sniper-link#reveal` | Reads the input (or `event.detail.email`), hides the `form` targets and shows the `success` targets |
 | `sniper-link#edit` | Goes back to the form |
+| `sniper-link#copy` | Copies the `from` value (or `data-sniper-link-text-param`), sets `data-copied` on the button for 2 seconds and fills the `copyStatus` target |
 | `sniper-link:change` | Dispatched with `{ email, provider, href }` whenever the link changes |
 
 ## Accessibility
@@ -118,6 +119,7 @@ For live input (`input->sniper-link#update`) and reveal-after-submit forms (`sni
 - The link opens in a new tab and says so with a visually hidden "(opens in a new tab)".
 - The icon is `aria-hidden`; the label names the provider ("Open Gmail").
 - The link and the fallback are `hidden` until the controller decides, so nothing broken shows before JavaScript runs.
+- The sender in the fallback is a button named "Copy hello@example.com"; a polite live region announces "Copied". Without clipboard access the address stays selectable.
 
 ## Privacy
 
@@ -155,6 +157,7 @@ Favicons load from Google's favicon service with `referrerPolicy="no-referrer"`.
 - Unconfirmed-email banner: `variant: :inline, fallback: "Check your inbox"`.
 - Known provider from an MX lookup: `provider: :gmail`.
 - Strict CSP: `favicon_url: ""`.
+- Copyable sender in the fallback: plain ERB with a `data-action="sniper-link#copy"` button and a `copyStatus` live region next to it (see the Check Your Email example).
 
 ### Common Mistakes
 

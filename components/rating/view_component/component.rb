@@ -39,8 +39,10 @@ module Rating
     EMPTY_COLOR = "text-neutral-300 dark:text-neutral-700"
 
     # Each icon fills up to the checked one, and up to the hovered one on hover.
+    # The hover fill needs a hovered label (group-has-hover), not just the row (group-hover): the rounded corners
+    # are left out of hit testing, so the row alone is hovered between two corners. The square ::before fills them.
     FILL = "[--star-fill:0] group-has-checked/rating:[--star-fill:1] peer-has-checked:[--star-fill:0] " \
-           "group-hover/rating:[--star-fill:1]! peer-hover:[--star-fill:0]!"
+           "group-has-hover/rating:[--star-fill:1]! peer-hover:[--star-fill:0]! before:absolute before:inset-0"
     FOCUS = "has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-neutral-600 " \
             "dark:has-focus-visible:outline-neutral-200"
     SCALE = "transition-transform duration-150 ease-out motion-safe:group-hover/star:scale-110 motion-safe:group-active/star:scale-105"

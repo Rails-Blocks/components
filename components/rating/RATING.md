@@ -94,7 +94,7 @@ For apps without `view_component`. Same options, same markup, same errors as the
   <div class="group/rating flex w-fit">
     <input type="hidden" name="rating" value="">
     <% (1..5).each do |value| %>
-      <label class="peer group/star relative cursor-pointer rounded-md p-0.5 [--star-fill:0] group-has-checked/rating:[--star-fill:1] peer-has-checked:[--star-fill:0] group-hover/rating:[--star-fill:1]! peer-hover:[--star-fill:0]! has-focus-visible:outline-2 …">
+      <label class="peer group/star relative cursor-pointer rounded-md p-0.5 [--star-fill:0] group-has-checked/rating:[--star-fill:1] peer-has-checked:[--star-fill:0] group-has-hover/rating:[--star-fill:1]! peer-hover:[--star-fill:0]! before:absolute before:inset-0 has-focus-visible:outline-2 …">
         <input type="radio" name="rating" value="<%= value %>" class="sr-only">
         <span class="sr-only"><%= pluralize(value, "star") %></span>
         <svg class="size-6 …" aria-hidden="true">
@@ -107,7 +107,7 @@ For apps without `view_component`. Same options, same markup, same errors as the
 </fieldset>
 ```
 
-Each label fills itself when a later radio is checked or hovered (`group-has-checked/rating:` and `group-hover/rating:`), and the labels after the checked or hovered one unfill themselves (`peer-has-checked:` / `peer-hover:`). Keep the hidden empty input before the radios so a cleared rating still sends the param.
+Each label fills itself when a later radio is checked or hovered (`group-has-checked/rating:` and `group-has-hover/rating:`), and the labels after the checked or hovered one unfill themselves (`peer-has-checked:` / `peer-hover:`). The hover fill keys off a hovered star (`group-has-hover`), not the row (`group-hover`), and `before:absolute before:inset-0` gives each label a square hit area: the browser leaves the rounded corners out of hit testing, so with `group-hover` the pointer between two corners would fill every star. Keep the hidden empty input before the radios so a cleared rating still sends the param.
 
 ## Stimulus Controller
 
