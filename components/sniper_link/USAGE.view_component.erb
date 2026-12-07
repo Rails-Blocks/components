@@ -1,0 +1,30 @@
+<!-- Keep examples in sync with app/views/shared/components/sniper_link/USAGE.erb -->
+<div class="flex w-full flex-col items-center gap-6">
+<%# ── 1. "Check your email" card: content goes before the link. Render it after signup with the address you just emailed.
+     Unknown providers (custom domains, Google Workspace) get the fallback line instead of a link. %>
+<%= render SniperLink::Component.new(email: "jane@gmail.com", from: "hello@example.com", classes: "w-full max-w-sm space-y-5 rounded-2xl border border-black/10 bg-white p-6 text-center shadow-xs dark:border-white/10 dark:bg-neutral-900") do %>
+  <div>
+    <h3 class="text-base font-semibold text-neutral-900 dark:text-white">Check your email</h3>
+    <p class="mt-1 text-sm text-pretty text-neutral-500 dark:text-neutral-400">We sent a confirmation link to jane@gmail.com.</p>
+  </div>
+<% end %>
+
+<%# ── 2. Inline: a compact link for a banner or toast. A domain works as the sender, so any address at example.com matches. %>
+<%= render SniperLink::Component.new(email: "jane@outlook.com", from: "example.com", variant: :inline, fallback: "Check your inbox", classes: "flex w-full max-w-lg items-center gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 shadow-xs dark:border-white/10 dark:bg-neutral-900") do %>
+  <p class="min-w-0 flex-1 text-sm text-neutral-600 dark:text-neutral-300">Confirm your email to keep using Acme.</p>
+<% end %>
+
+<%# ── 3. Narrower search and your own words: subject narrows the Gmail search, newer_than widens the window ("" for all time),
+     {provider} in the label becomes the provider's name. %>
+<%= render SniperLink::Component.new(email: "jane@gmail.com", from: "hello@example.com", subject: "Your sign-in link", newer_than: "7d", label: "Find it in {provider}", classes: "w-full max-w-sm") %>
+
+<%# ── 4. Forced provider, no favicon request: provider: skips the domain lookup (when you know it from an MX lookup),
+     favicon_url: "" shows a plain email icon for providers without a drawn logo (strict Content-Security-Policy). %>
+<%= render SniperLink::Component.new(email: "jane@acme.com", from: "hello@example.com", provider: :fastmail, favicon_url: "", classes: "w-full max-w-sm") %>
+
+<%# ── 5. Custom domain: no link, only the fallback line. fallback: false renders nothing instead. %>
+<%= render SniperLink::Component.new(email: "jane@acme.com", from: "hello@example.com", fallback: "Open your inbox and look for an email from hello@example.com.", classes: "w-full max-w-sm") %>
+
+<%# ── 6. Unstyled, with your own classes and an extra action. Extra data controllers and actions in html: are added next to sniper-link's. %>
+<%= render SniperLink::Component.new(email: "jane@yahoo.com", from: "hello@example.com", variant: :none, link_classes: "inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-2", html: { id: "inbox-link", data: { action: "sniper-link:change->analytics#track" } }) %>
+</div>

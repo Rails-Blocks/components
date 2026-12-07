@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { computePosition, autoUpdate, offset, flip, shift, size } from "@floating-ui/dom";
-import { Calendar, months as monthsExtension, weeks as weeksExtension } from "vanilla-calendar-pro";
+import { Calendar, annotations as annotationsExtension, months as monthsExtension, motion as motionExtension, time as timeExtension, weeks as weeksExtension } from "vanilla-calendar-pro";
 import { getDateString, getWeekNumber, parseDates } from "vanilla-calendar-pro/utils";
 
 const MODES = ["date", "range", "multiple", "datetime", "time", "week", "month", "year"];
@@ -22,7 +22,7 @@ const CLASSES = {
   footer:
     "flex items-center justify-between gap-2 border-t border-black/10 px-3 py-2 dark:border-white/10",
   footerButton:
-    "rounded-md px-2 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-500 dark:text-neutral-300 dark:hover:bg-neutral-700/60 dark:hover:text-white",
+    "rounded-md px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-neutral-500 dark:text-neutral-300 dark:hover:bg-neutral-700/60 dark:hover:text-white",
   // caption: "dropdown": month and year selects above the days
   caption: "flex items-center justify-between gap-1 px-3 pt-3",
   captionArrow:
@@ -45,7 +45,7 @@ const ARROW_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" class="size-4 rtl:-scale-x-100" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 
 const KEYBOARD_ICON =
-  '<svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.75" y="3.75" width="14.5" height="10.5" rx="2"></rect><path d="M5 7h.01M8 7h.01M11 7h.01M14 7h-.01M5 10.25h.01M13 10.25h.01M7.5 10.25h3"></path></g></svg>';
+  '<svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" stroke="currentColor"><rect x="1.75" y="3.75" width="14.5" height="10.5" rx="2" ry="2"></rect><line x1="11.25" y1="11.25" x2="6.75" y2="11.25"></line><rect x="6.875" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="4.125" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="9.625" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="12.375" y="8" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="5.5" y="6" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="8.25" y="6" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect><rect x="11" y="6" width="1.5" height="1.5" rx=".5" ry=".5" fill="currentColor" stroke="none"></rect></g></svg>';
 
 export default class extends Controller {
   static targets = ["input", "hiddenInput", "startInput", "endInput", "popover", "calendar", "time", "toggle", "output"];
@@ -57,6 +57,12 @@ export default class extends Controller {
     max: { type: String, default: "" }, // 'YYYY-MM-DD'
     disabledDates: { type: Array, default: [] }, // ['YYYY-MM-DD', 'YYYY-MM-DD:YYYY-MM-DD']
     disabledWeekdays: { type: Array, default: [] }, // [0, 6] = Sundays & Saturdays
+    contiguous: { type: Boolean, default: false }, // range mode: a range can't run over a disabled date, like a booked night
+    endOnDisabled: { type: Boolean, default: false }, // contiguous ranges: the first disabled date can still end the range, like a check-out on the morning a booking starts
+    enabledDates: { type: Array, default: [] }, // Only these can be picked: ['YYYY-MM-DD', 'YYYY-MM-DD:YYYY-MM-DD']
+    events: { type: Object, default: {} }, // { 'YYYY-MM-DD': 'Launch', 'YYYY-MM-DD:YYYY-MM-DD': 'Offsite' }: a dot and a popup on hover
+    holidays: { type: Array, default: [] }, // ['YYYY-MM-DD', 'YYYY-MM-DD:YYYY-MM-DD']: highlighted, still pickable
+    dayLabels: { type: Object, default: {} }, // { 'YYYY-MM-DD': '$120' }: a short label under the day, like a price
     inline: { type: Boolean, default: false }, // Always-visible calendar, no popover
     months: { type: Number, default: 1 }, // Months shown side by side (collapses to 1 on small screens)
     placement: { type: String, default: "bottom-start" },
@@ -67,10 +73,13 @@ export default class extends Controller {
     minTime: { type: String, default: "00:00" },
     maxTime: { type: String, default: "23:59" },
     minuteStep: { type: Number, default: 15 }, // Interval between time slots
+    timeControl: { type: String, default: "list" }, // datetime mode: list (time slots) | sliders (hour and minute sliders under the calendar)
     weekNumbers: { type: Boolean, default: false },
     todayButton: { type: Boolean, default: false },
     clearButton: { type: Boolean, default: false },
     closeOnSelect: { type: Boolean, default: true },
+    animation: { type: Boolean, default: false }, // Slide between months and fade between views (off with reduced motion)
+    swipe: { type: Boolean, default: false }, // Swipe or drag the days to change the month
     caption: { type: String, default: "label" }, // label | dropdown (month and year selects, for dates far away like birthdays)
   };
 
@@ -128,6 +137,23 @@ export default class extends Controller {
 
   disabledDatesValueChanged() {
     this._disabledDates = null;
+    this._constraintsChanged();
+  }
+
+  enabledDatesValueChanged() {
+    this._enabledDates = null;
+    this._constraintsChanged();
+  }
+
+  eventsValueChanged() {
+    this._constraintsChanged();
+  }
+
+  holidaysValueChanged() {
+    this._constraintsChanged();
+  }
+
+  dayLabelsValueChanged() {
     this._constraintsChanged();
   }
 
@@ -303,6 +329,11 @@ export default class extends Controller {
     return this.mode === "datetime" || this.mode === "time";
   }
 
+  // datetime mode with the calendar's own hour and minute sliders instead of the time list
+  get timeSliders() {
+    return this.mode === "datetime" && this.timeControlValue === "sliders";
+  }
+
   get input() {
     return this.hasInputTarget ? this.inputTarget : null;
   }
@@ -458,7 +489,7 @@ export default class extends Controller {
       }
     }
 
-    if (this.hasTime) {
+    if (this.hasTime && !this.timeSliders) {
       if (this.hasTimeTarget) {
         this.timeElement = this.timeTarget;
         anchor ||= this.timeElement;
@@ -678,6 +709,11 @@ export default class extends Controller {
     if (monthsCount > 1) extensions.push(monthsExtension);
     const weekNumbers = this.weekNumbersValue || this.mode === "week";
     if (weekNumbers) extensions.push(weeksExtension);
+    const popups = this._eventPopups();
+    if (popups) extensions.push(annotationsExtension);
+    if (this.timeSliders) extensions.push(timeExtension);
+    const animation = this.animationValue && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (animation || this.swipeValue) extensions.push(motionExtension);
 
     const options = {
       extensions,
@@ -695,6 +731,12 @@ export default class extends Controller {
       selectedWeekends: [],
       disableDates: this.disabledDatesValue,
       disableWeekdays: this.disabledWeekdaysValue.map(Number),
+      ...(this.enabledDatesValue.length && { disableAllDates: true, enableDates: this.enabledDatesValue.map(String) }),
+      ...(this.holidaysValue.length && { selectedHolidays: this.holidaysValue.map(String) }),
+      ...(popups && { popups }),
+      ...(animation && { animation: true }),
+      ...(this.swipeValue && { enableSwipe: true }),
+      ...(Object.keys(this.dayLabelsValue).length && { onCreateDateEls: (self, dateEl) => this._addDayLabel(dateEl) }),
       selectedDates: this._calendarSelection(),
       onClickDate: (self, event) => {
         this._onCalendarDateClick(self, event);
@@ -705,6 +747,16 @@ export default class extends Controller {
       onClickYear: (self) => this._onCalendarYearClick(self),
       onClickArrow: () => queueMicrotask(() => this._onCalendarRendered()),
     };
+    if (this.timeSliders) {
+      Object.assign(options, {
+        selectionTimeMode: this.hour12 ? 12 : 24,
+        selectedTime: this._sliderTime(this.time ?? this._defaultTime()),
+        timeStepMinute: Math.max(1, this.minuteStepValue),
+        timeMinHour: Math.floor(this._minTime() / 60),
+        timeMaxHour: Math.floor(this._maxTime() / 60),
+        onChangeTime: (self, event, isError) => this._onSliderTimeChange(self, isError),
+      });
+    }
     options.dateMin = this.minValue || "1900-01-01"; // the calendar's own default is 1970
     if (this.maxValue) options.dateMax = this.maxValue;
     if (anchor) {
@@ -715,6 +767,7 @@ export default class extends Controller {
     this.calendar = new Calendar(this.calendarElement, options);
     this.calendar.init();
     this.calendarElement.dataset.datePickerMode = this.mode;
+    this.calendarElement.toggleAttribute("data-date-picker-day-labels", Object.keys(this.dayLabelsValue).length > 0);
     if (this.captionElement) {
       this.captionElement.hidden = monthsCount > 1;
       this.calendarElement.toggleAttribute("data-date-picker-dropdown-caption", monthsCount === 1);
@@ -740,9 +793,13 @@ export default class extends Controller {
 
     if (this.mode === "range") {
       // Our own two-click state, so a previous range or a typed preview never leaks into a new one
-      if (!this.rangeAnchor) {
+      // Contiguous ranges restart on an earlier day, since the days before the start stay pickable
+      if (!this.rangeAnchor || (this.contiguousValue && clicked < this.rangeAnchor)) {
         this.rangeAnchor = clicked;
-        queueMicrotask(() => this.calendar?.set({ selectedDates: [getDateString(clicked)] }, { dates: true, month: false, year: false, time: false }));
+        queueMicrotask(() => {
+          this.calendar?.set({ selectedDates: [getDateString(clicked)], ...this._rangeLimits(clicked) }, { dates: true, month: false, year: false, time: false });
+          this._onCalendarRendered();
+        });
         return;
       }
       this.dates = [this.rangeAnchor, clicked].sort((a, b) => a - b);
@@ -784,7 +841,21 @@ export default class extends Controller {
   // After the calendar shows another month or selection
   _onCalendarRendered() {
     this._markSelectedPeriod();
+    this._markCheckoutOnly();
     this._updateCaption();
+  }
+
+  // With endOnDisabled, the booked night after the check-in can only end the stay: no price, a hint instead
+  _markCheckoutOnly() {
+    if (this.mode !== "range" || !this.contiguousValue || !this.endOnDisabledValue || !this.calendarElement) return;
+    const checkout = this.rangeAnchor && this._nextDisabledDate(this.rangeAnchor);
+    this.calendarElement.querySelectorAll("[data-vc-date]").forEach((dateEl) => {
+      const only = dateEl.dataset.vcDate === checkout;
+      const button = dateEl.querySelector("[data-vc-date-btn]");
+      dateEl.toggleAttribute("data-date-picker-checkout-only", only);
+      if (only) button?.setAttribute("title", "Check-out only");
+      else if (button?.getAttribute("title") === "Check-out only") button.removeAttribute("title");
+    });
   }
 
   // The calendar marks the month (or year) it shows as selected; mark the value instead,
@@ -815,7 +886,8 @@ export default class extends Controller {
 
   _onCalendarYearClick(self) {
     if (this.mode === "month") return queueMicrotask(() => this._markSelectedPeriod());
-    if (this.mode !== "year") return;
+    // Day pickers: a year leads to its months, then to the days (the calendar alone would skip the months)
+    if (this.mode !== "year") return queueMicrotask(() => this.calendarElement?.querySelector('[data-vc="month"]')?.click());
     this.dates = [new Date(self.context.selectedYear, 0, 1)];
     this._render();
     if (this.closeOnSelectValue) this.close({ focusInput: true });
@@ -833,6 +905,29 @@ export default class extends Controller {
     this._highlightTimeSlot();
     this._render();
     if (this.closeOnSelectValue) this.close({ focusInput: true });
+  }
+
+  // Sliders: the time changes as you drag, and the popover stays open
+  _onSliderTimeChange(self, isError) {
+    if (isError) return;
+    const { selectedHours, selectedMinutes, selectedKeeping } = self.context;
+    let hours = Number(selectedHours) % (selectedKeeping ? 12 : 24);
+    if (selectedKeeping === "PM") hours += 12;
+    this.time = this._clampTime(hours * 60 + Number(selectedMinutes));
+    if (!this.dates.length) {
+      if (!this._isDateAllowed(this._today())) return; // keep the time, wait for a day
+      this.dates = [this._today()];
+      this.calendar.set({ selectedDates: this._calendarSelection() }, { dates: true, month: false, year: false, time: false });
+    }
+    this._render();
+  }
+
+  // 'HH:MM' or 'hh:mm AM' for the calendar's time option
+  _sliderTime(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const mm = String(minutes % 60).padStart(2, "0");
+    if (!this.hour12) return `${String(hours).padStart(2, "0")}:${mm}`;
+    return `${String(hours % 12 || 12).padStart(2, "0")}:${mm} ${hours < 12 ? "AM" : "PM"}`;
   }
 
   _onTimeSlotKeydown(event) {
@@ -975,6 +1070,15 @@ export default class extends Controller {
 
   _onFocusOut(event) {
     if (this.element.contains(event.relatedTarget)) return;
+    // Picking a month or year redraws the calendar, which removes the focused button: keep it open
+    if (!event.relatedTarget && this.popoverElement?.contains(event.target)) {
+      requestAnimationFrame(() => {
+        if (!this.isOpen || this.element.contains(document.activeElement)) return;
+        if (!event.target.isConnected) return this._focusInsidePopover();
+        this._onFocusOut({ relatedTarget: document.activeElement, target: document.activeElement });
+      });
+      return;
+    }
     if (this.isEditable) this._commitTyping();
     this.close();
     if (this.keyboardMode) {
@@ -1283,12 +1387,74 @@ export default class extends Controller {
 
   _isAllowed({ dates, time }) {
     if (time !== undefined && time !== null && (time < this._minTime() || time > this._maxTime())) return false;
-    return (dates || []).every((date) => this._isDateAllowed(date));
+    const contiguous = this.mode === "range" && this.contiguousValue;
+    const [start, end] = dates || [];
+    // With endOnDisabled, a range may end on the first disabled date after its start
+    const disabledEnd = contiguous && this.endOnDisabledValue && start && end && end > start && this._nextDisabledDate(start) === getDateString(end);
+    const checked = disabledEnd ? [start] : dates || [];
+    if (!checked.every((date) => this._isDateAllowed(date))) return false;
+    return !(contiguous && end && !disabledEnd && this._crossesDisabledDate(start, end));
+  }
+
+  // Contiguous ranges: once the first day is picked, the days after the next disabled date
+  // can't be picked (with endOnDisabled, that date itself can, as the check-out).
+  // No anchor puts the calendar's own limits back.
+  _rangeLimits(anchor) {
+    if (this.mode !== "range" || !this.contiguousValue) return {};
+    const limits = { displayDateMax: this.maxValue || "2470-12-31", disableDates: this.disabledDatesValue };
+    const next = anchor && this._nextDisabledDate(anchor);
+    if (!next) return limits;
+    if (this.endOnDisabledValue) {
+      limits.disableDates = [...this._disabledDateSet].filter((date) => date !== next);
+      if (next < limits.displayDateMax) limits.displayDateMax = next;
+    } else {
+      const before = this._parseIsoDate(next);
+      before.setDate(before.getDate() - 1);
+      if (getDateString(before) < limits.displayDateMax) limits.displayDateMax = getDateString(before);
+    }
+    return limits;
+  }
+
+  _nextDisabledDate(anchor) {
+    const after = [...this._disabledDateSet].filter((date) => date > getDateString(anchor)).sort();
+    return after[0] || null;
+  }
+
+  // A typed range that runs over a disabled date, like 9 to 17 with the 12th booked
+  _crossesDisabledDate(start, end) {
+    return parseDates([`${getDateString(start)}:${getDateString(end)}`]).some((date) => this._disabledDateSet.has(date));
   }
 
   // "2026-12-24:2026-12-26" expanded to every day, by the calendar's own helper
   get _disabledDateSet() {
     return (this._disabledDates ||= new Set(parseDates(this.disabledDatesValue.map(String))));
+  }
+
+  get _enabledDateSet() {
+    return (this._enabledDates ||= new Set(parseDates(this.enabledDatesValue.map(String))));
+  }
+
+  // Events become the calendar's popups: a dot under the day, the text on hover and in the day's label
+  _eventPopups() {
+    const entries = Object.entries(this.eventsValue);
+    if (!entries.length) return null;
+    return Object.fromEntries(entries.map(([dates, text]) => [dates, { modifier: "has-event", html: this._escapeHtml(String(text)) }]));
+  }
+
+  // Runs for every day the calendar draws, so the label is added once per day element
+  _addDayLabel(dateEl) {
+    const text = this.dayLabelsValue[dateEl.dataset.vcDate];
+    const button = dateEl.querySelector("[data-vc-date-btn]");
+    if (text == null || !button || button.querySelector("[data-date-picker-day-label]")) return;
+    const label = document.createElement("span");
+    label.dataset.datePickerDayLabel = "";
+    label.textContent = String(text);
+    button.append(label);
+    button.setAttribute("aria-label", `${button.getAttribute("aria-label") || ""}, ${text}`);
+  }
+
+  _escapeHtml(text) {
+    return text.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   }
 
   _isDateAllowed(date) {
@@ -1297,6 +1463,7 @@ export default class extends Controller {
     if (min && date < min) return false;
     if (max && date > max) return false;
     if (this.disabledWeekdaysValue.map(Number).includes(date.getDay())) return false;
+    if (this.enabledDatesValue.length && !this._enabledDateSet.has(getDateString(date))) return false;
     return !this._disabledDateSet.has(getDateString(date));
   }
 
@@ -1431,13 +1598,14 @@ export default class extends Controller {
 
   _syncCalendar({ jump = true } = {}) {
     if (!this.calendar) return;
-    const options = { selectedDates: this._calendarSelection() };
+    const options = { selectedDates: this._calendarSelection(), ...this._rangeLimits(null) };
     const anchor = this.dates[0];
     if (jump && anchor) {
       options.selectedMonth = anchor.getMonth();
       options.selectedYear = anchor.getFullYear();
     }
-    this.calendar.set(options, { dates: true, month: jump && !!anchor, year: jump && !!anchor, time: false });
+    if (this.timeSliders) options.selectedTime = this._sliderTime(this.time ?? this._defaultTime());
+    this.calendar.set(options, { dates: true, month: jump && !!anchor, year: jump && !!anchor, time: this.timeSliders });
     this._onCalendarRendered();
   }
 

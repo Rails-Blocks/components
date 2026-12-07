@@ -1,0 +1,16 @@
+{
+  "component": "confetti",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "confetti/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "3ebb90b6afa9b5d9280d41c1ccfd1d8812f874fc1a69b6fd8445e09b4211e8ba"
+    },
+    {
+      "path": "confetti/component.html.erb",
+      "relative_path": "component.html.erb",
+      "checksum": "de69257b18fb73458f2a1d3019c8fdb422a44cd329c8138d77ac08baa1b2d847"
+    }
+  ]
+}

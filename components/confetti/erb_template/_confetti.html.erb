@@ -1,0 +1,93 @@
+<%# Confetti (requires confetti_controller.js). Same options and markup as Confetti::Component.
+
+    render "shared/components/confetti/confetti", label: "Celebrate"
+    render "shared/components/confetti/confetti", effect: :fireworks, content: "Launch"   (or pass the content as a block)
+    render "shared/components/confetti/confetti", tag: :div, on: :submit, effect: :cannons   (with the form as a block)
+    render "shared/components/confetti/confetti", auto_fire: true, effect: :cannons   (in a Turbo Stream or success page)
+
+    Wires data-controller="confetti" on a button (default) or any wrapper. Only values that differ
+    from the controller defaults are written.
+
+    Locals: label (button text; wins over content), effect (:burst / :cannons / :fireworks), origin (:element / :viewport),
+    particle_count, spread, angle, velocity, gravity, decay, scalar, duration (numbers), colors, shapes (arrays),
+    auto_fire (false), on (event that fires it: :click, or nothing with auto_fire; false for no trigger),
+    tag (:button, or :div with auto_fire), variant (:primary / :secondary / :none; :primary on buttons),
+    classes, html (extra attributes: id, data, aria, type…), content (or pass a block). %>
+<%
+  pick = lambda do |option, given, allowed|
+    symbol = given.to_s.to_sym
+    raise ArgumentError, "#{option} must be one of #{allowed.join(', ')}" unless allowed.include?(symbol)
+
+    symbol
+  end
+  list = lambda do |option, given|
+    next nil if given.nil?
+
+    items = Array(given).map(&:to_s).compact_blank
+    raise ArgumentError, "#{option} must have at least one entry" if items.empty?
+
+    items
+  end
+
+  # Same defaults as confetti_controller.js.
+  number_defaults = { particle_count: 80, spread: 70, angle: 90, velocity: 40, gravity: 1, decay: 0.9, scalar: 1, duration: 3000 }
+  default_colors = ["#f43f5e", "#f97316", "#facc15", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"]
+
+  label = local_assigns[:label].presence
+  effect = pick.call(:effect, local_assigns.fetch(:effect, :burst), %i[burst cannons fireworks])
+  origin = pick.call(:origin, local_assigns.fetch(:origin, :element), %i[element viewport])
+  numbers = number_defaults.keys.index_with { |option| local_assigns[option] }
+  numbers.each do |option, number|
+    raise ArgumentError, "#{option} must be a number" unless number.nil? || number.is_a?(Numeric)
+  end
+  colors = list.call(:colors, local_assigns[:colors])
+  shapes = list.call(:shapes, local_assigns[:shapes])
+  auto_fire = local_assigns.fetch(:auto_fire, false) ? true : false
+  on = local_assigns[:on]
+  event = on.nil? ? ("click" unless auto_fire) : on.presence&.to_s
+  tag_name = (local_assigns[:tag] || (auto_fire ? :div : :button)).to_sym
+  variant = pick.call(:variant, local_assigns[:variant] || (tag_name == :button ? :primary : :none), %i[primary secondary none])
+  classes = local_assigns[:classes]
+  html = local_assigns.fetch(:html, {})
+
+  variant_classes = {
+    primary: "flex items-center justify-center gap-1.5 rounded-lg border border-neutral-400/30 bg-neutral-800 px-3.5 py-2 text-sm font-medium " \
+             "whitespace-nowrap text-white shadow-sm transition-all duration-100 ease-in-out select-none hover:bg-neutral-700 active:scale-[0.97] " \
+             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 " \
+             "dark:bg-white dark:text-neutral-800 dark:hover:bg-neutral-100 dark:focus-visible:outline-neutral-200",
+    secondary: "flex items-center justify-center gap-1.5 rounded-lg border border-neutral-200 bg-white/90 px-3.5 py-2 text-sm font-medium " \
+               "whitespace-nowrap text-neutral-800 shadow-xs transition-all duration-100 ease-in-out select-none hover:bg-neutral-50 active:scale-[0.97] " \
+               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 " \
+               "dark:border-white/10 dark:bg-neutral-700/50 dark:text-neutral-50 dark:hover:bg-neutral-700/75 dark:focus-visible:outline-neutral-200",
+    none: nil
+  }
+
+  # Only what differs from the controller defaults.
+  data = { controller: "confetti" }
+  data[:confetti_effect_value] = effect.to_s unless effect == :burst
+  data[:confetti_origin_value] = origin.to_s unless origin == :element
+  numbers.each do |option, number|
+    data[:"confetti_#{option}_value"] = number.to_s unless number.nil? || number == number_defaults[option]
+  end
+  data[:confetti_colors_value] = colors.to_json unless colors.nil? || colors == default_colors
+  # Shapes are written whenever given: fireworks use round sparks unless shapes are set, even to the defaults.
+  data[:confetti_shapes_value] = shapes.to_json unless shapes.nil?
+  data[:confetti_auto_fire_value] = "true" if auto_fire
+  data[:action] = "#{event}->confetti#fire" if event
+
+  extra_data = (html[:data] || {}).dup
+  # Extra controllers and actions run alongside confetti, they don't replace it.
+  data[:controller] = [data[:controller], extra_data.delete(:controller)].compact.join(" ")
+  data[:action] = [data[:action], extra_data.delete(:action)].compact.join(" ").presence
+
+  attributes = html.merge(
+    type: (tag_name == :button ? html.fetch(:type, "button") : html[:type]),
+    class: [variant_classes[variant], classes, html[:class]].compact.join(" ").presence,
+    data: data.merge(extra_data).compact
+  ).compact
+
+  # The label wins, then a content: local; only then yield (a partial rendered without a block would yield the page's layout content).
+  body = label || (local_assigns.key?(:content) ? local_assigns[:content] : capture { yield })
+  raise ArgumentError, "a confetti button needs a label: or content" if tag_name == :button && body.blank?
+%>
+<%= content_tag(tag_name, **attributes) do %><%= body %><% end %>

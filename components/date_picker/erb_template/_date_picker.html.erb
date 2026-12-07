@@ -27,6 +27,8 @@
     - max: Date, String (default: nil) - Latest selectable date
     - disabled_dates: Array (default: []) - Dates or ranges (Date, "2026-12-25", Date..Date) that can't be picked
     - disabled_weekdays: Array (default: []) - Weekdays that can't be picked, e.g. [0, 6] for weekends
+    - contiguous: Boolean (default: false) - :range only: a range can't run over a disabled date, like a booked night
+    - end_on_disabled: Boolean (default: false) - With contiguous: the first disabled date can still end the range (a check-out)
     - min_time: String (default: nil) - Earliest time for :time and :datetime, e.g. "09:00"
     - max_time: String (default: nil) - Latest time for :time and :datetime, e.g. "17:00"
     - minute_step: Integer (default: 15) - Minutes between time slots
@@ -98,6 +100,11 @@
   hidden_field = name.present? && !array_field && !range_fields
   disabled_dates = Array.wrap(local_assigns[:disabled_dates]).map { |entry| entry.is_a?(Range) ? "#{iso_date.call(entry.begin)}:#{iso_date.call(entry.end)}" : iso_date.call(entry) }
   disabled_weekdays = Array.wrap(local_assigns[:disabled_weekdays]).map(&:to_i)
+  date_entry = ->(entry) { entry.is_a?(Range) ? "#{iso_date.call(entry.begin)}:#{iso_date.call(entry.end)}" : iso_date.call(entry) }
+  enabled_dates = Array.wrap(local_assigns[:enabled_dates]).map(&date_entry)
+  events = local_assigns.fetch(:events, {}).to_h.to_h { |dates, text| [date_entry.call(dates), text.to_s] }
+  holidays = Array.wrap(local_assigns[:holidays]).map(&date_entry)
+  day_labels = local_assigns.fetch(:day_labels, {}).to_h.to_h { |date, text| [iso_date.call(date), text.to_s] }
 
   data = {}
   data[:date_picker_mode_value] = mode unless mode == :date
@@ -112,13 +119,22 @@
   data[:date_picker_max_value] = iso_date.call(local_assigns[:max]) if local_assigns[:max].present?
   data[:date_picker_disabled_dates_value] = disabled_dates.to_json if disabled_dates.any?
   data[:date_picker_disabled_weekdays_value] = disabled_weekdays.to_json if disabled_weekdays.any?
+  data[:date_picker_contiguous_value] = true if local_assigns[:contiguous]
+  data[:date_picker_end_on_disabled_value] = true if local_assigns[:end_on_disabled]
+  data[:date_picker_enabled_dates_value] = enabled_dates.to_json if enabled_dates.any?
+  data[:date_picker_events_value] = events.to_json if events.any?
+  data[:date_picker_holidays_value] = holidays.to_json if holidays.any?
+  data[:date_picker_day_labels_value] = day_labels.to_json if day_labels.any?
   data[:date_picker_min_time_value] = local_assigns[:min_time] if local_assigns[:min_time].present?
   data[:date_picker_max_time_value] = local_assigns[:max_time] if local_assigns[:max_time].present?
   data[:date_picker_minute_step_value] = local_assigns[:minute_step] if local_assigns[:minute_step]
+  data[:date_picker_time_control_value] = "sliders" if local_assigns[:time_control].to_s == "sliders"
   data[:date_picker_week_numbers_value] = true if local_assigns[:week_numbers]
   data[:date_picker_today_button_value] = true if local_assigns[:today_button]
   data[:date_picker_clear_button_value] = true if local_assigns[:clear_button]
   data[:date_picker_close_on_select_value] = false unless local_assigns.fetch(:close_on_select, true)
+  data[:date_picker_animation_value] = true if local_assigns[:animation]
+  data[:date_picker_swipe_value] = true if local_assigns[:swipe]
   data[:date_picker_placement_value] = placement unless placement == "bottom-start"
   data[:date_picker_caption_value] = "dropdown" if local_assigns[:caption].to_s == "dropdown"
 

@@ -1,3 +1,5 @@
+<%# Keep examples in sync with app/components/date_picker/USAGE.erb %>
+
 <%# Date: the form submits "2026-12-05" under task[due_on] %>
 <%= render "shared/components/date_picker/date_picker", name: "task[due_on]", label: "Due date", today_button: true %>
 
@@ -45,3 +47,91 @@
 
 <%# Inline calendar %>
 <%= render "shared/components/date_picker/date_picker", name: "event[day]", label: "Event day", inline: true, value: Date.current %>
+
+<%# Time only: "07:30", 24-hour clock, 15-minute slots %>
+<%= render "shared/components/date_picker/date_picker",
+  name: "alarm[at]",
+  label: "Alarm",
+  mode: :time,
+  hour_cycle: 24,
+  value: "07:30" %>
+
+<%# Year %>
+<%= render "shared/components/date_picker/date_picker", name: "report[year]", label: "Year", mode: :year %>
+
+<%# Range with a value, week numbers and Monday first, in French %>
+<%= render "shared/components/date_picker/date_picker",
+  name: "vacation[dates]",
+  label: "Vacances",
+  mode: :range,
+  value: Date.current..(Date.current + 6),
+  week_numbers: true,
+  first_weekday: 1,
+  locale: "fr-FR",
+  format: "long" %>
+
+<%# Date and time with hour and minute sliders, every 5 minutes %>
+<%= render "shared/components/date_picker/date_picker",
+  name: "reminder[remind_at]",
+  label: "Remind me at",
+  mode: :datetime,
+  time_control: :sliders,
+  minute_step: 5 %>
+
+<%# Events and holidays: a dot and a popup on event days, holidays highlighted %>
+<%= render "shared/components/date_picker/date_picker",
+  name: "meeting[day]",
+  label: "Meeting day",
+  inline: true,
+  events: { Date.current + 3 => "Product launch", (Date.current + 8)..(Date.current + 10) => "Team offsite" },
+  holidays: [Date.new(Date.current.year, 12, 25), Date.new(Date.current.year + 1, 1, 1)] %>
+
+<%# Only some dates available, like days with free slots from your database
+     With a model: enabled_dates: @doctor.open_days.pluck(:date) %>
+<%= render "shared/components/date_picker/date_picker",
+  name: "appointment[date]",
+  label: "Appointment",
+  enabled_dates: [Date.current + 2, Date.current + 3, (Date.current + 6)..(Date.current + 9)],
+  hint: "Only open days can be picked." %>
+
+<%# Booking with a price per night. Booked nights are disabled, a stay can't run over one (contiguous),
+     and the check-out can fall on the morning a booking starts (end_on_disabled)
+     With a model: day_labels: @room.nightly_prices.to_h { |price| [price.date, number_to_currency(price.amount, precision: 0)] } %>
+<%= render "shared/components/date_picker/date_picker",
+  id: "stay",
+  label: "Check-in – Check-out",
+  mode: :range,
+  months: 2,
+  min: Date.current,
+  max: Date.current + 90,
+  start_name: "booking[check_in]",
+  end_name: "booking[check_out]",
+  disabled_dates: [(Date.current + 5)..(Date.current + 7)],
+  contiguous: true,
+  end_on_disabled: true,
+  day_labels: (0..90).to_h { |days| [Date.current + days, (Date.current + days).on_weekend? ? "$189" : "$129"] } %>
+
+<%# Animated months that you can swipe %>
+<%= render "shared/components/date_picker/date_picker",
+  name: "event[day]",
+  label: "Event day",
+  inline: true,
+  animation: true,
+  swipe: true %>
+
+<%# In a form: field_name and field_id match Rails. With form_with model: @task, pass value: form.object.due_on %>
+<%= form_with scope: :task, url: "#" do |form| %>
+  <%= render "shared/components/date_picker/date_picker",
+    name: form.field_name(:due_on),
+    id: form.field_id(:due_on),
+    label: "Due date",
+    value: @task&.due_on,
+    required: true %>
+<% end %>
+
+<%# Disabled %>
+<%= render "shared/components/date_picker/date_picker",
+  name: "event[created_on]",
+  label: "Created",
+  value: Date.current,
+  disabled: true %>

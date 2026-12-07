@@ -53,13 +53,22 @@ module DatePicker
     # @param max [Date, String] Latest selectable date
     # @param disabled_dates [Array<Date, String, Range>] Dates or ranges that can't be picked
     # @param disabled_weekdays [Array<Integer>] Weekdays that can't be picked, e.g. [0, 6] for weekends
+    # @param contiguous [Boolean] :range only: a range can't run over a disabled date, like a booked night
+    # @param end_on_disabled [Boolean] With contiguous: the first disabled date can still end the range (a check-out)
+    # @param enabled_dates [Array<Date, String, Range>] Only these dates or ranges can be picked
+    # @param events [Hash] Days with a dot and a popup, e.g. { Date.new(2026, 12, 10) => "Launch" } (ranges allowed as keys)
+    # @param holidays [Array<Date, String, Range>] Highlighted days that can still be picked
+    # @param day_labels [Hash] A short label under each day, like a price: { Date.new(2026, 12, 10) => "$129" }
     # @param min_time [String] Earliest time for :time and :datetime, e.g. "09:00"
     # @param max_time [String] Latest time for :time and :datetime, e.g. "17:00"
     # @param minute_step [Integer] Minutes between time slots (default: 15)
+    # @param time_control [Symbol] :list (time slots) or :sliders (hour and minute sliders) for :datetime (default: :list)
     # @param week_numbers [Boolean] Show ISO week numbers (default: false, always on in :week mode)
     # @param today_button [Boolean] Footer button for today, now, this week, this month or this year (default: false)
     # @param clear_button [Boolean] Footer button that clears the value (default: false)
     # @param close_on_select [Boolean] Close the popover once a value is complete (default: true)
+    # @param animation [Boolean] Slide between months and fade between views, off with reduced motion (default: false)
+    # @param swipe [Boolean] Swipe or drag the days to change the month (default: false)
     # @param placement [String] Popover placement, e.g. "top-start" (default: "bottom-start")
     # @param caption [Symbol] :label or :dropdown, month and year selects for dates far away like birthdays (default: :label)
     # @param required [Boolean] Required field (default: false)
@@ -70,8 +79,9 @@ module DatePicker
     # rubocop:disable-next Metrics/ParameterLists
     def initialize(name: nil, label: nil, mode: :date, value: nil, id: nil, placeholder: nil, hint: nil, error: nil,
                    inline: false, start_name: nil, end_name: nil, months: 1, format: nil, locale: nil, first_weekday: nil,
-                   hour_cycle: nil, min: nil, max: nil, disabled_dates: [], disabled_weekdays: [], min_time: nil, max_time: nil,
-                   minute_step: nil, week_numbers: false, today_button: false, clear_button: false, close_on_select: true,
+                   hour_cycle: nil, min: nil, max: nil, disabled_dates: [], disabled_weekdays: [], contiguous: false, end_on_disabled: false,
+                   enabled_dates: [], events: {},
+                   holidays: [], day_labels: {}, min_time: nil, max_time: nil, minute_step: nil, time_control: :list, week_numbers: false, today_button: false, clear_button: false, close_on_select: true, animation: false, swipe: false,
                    placement: "bottom-start", caption: :label, required: false, disabled: false, classes: nil, input_class: nil, html_options: {})
       super()
 
@@ -97,8 +107,8 @@ module DatePicker
       @hour_cycle = hour_cycle
       @min = iso_date(min)
       @max = iso_date(max)
-      @disabled_dates = Array.wrap(disabled_dates).map { |entry| disabled_entry(entry) }
-      @disabled_weekdays = Array.wrap(disabled_weekdays).map(&:to_i)
+      assign_disabled(disabled_dates:, disabled_weekdays:, contiguous:, end_on_disabled:)
+      assign_calendar_extras(enabled_dates:, events:, holidays:, day_labels:, time_control:, animation:, swipe:)
       @min_time = min_time.presence
       @max_time = max_time.presence
       @minute_step = minute_step
@@ -187,13 +197,20 @@ module DatePicker
         max: @max,
         disabled_dates: (@disabled_dates.to_json if @disabled_dates.any?),
         disabled_weekdays: (@disabled_weekdays.to_json if @disabled_weekdays.any?),
+        **@gaps,
+        enabled_dates: (@enabled_dates.to_json if @enabled_dates.any?),
+        events: (@events.to_json if @events.any?),
+        holidays: (@holidays.to_json if @holidays.any?),
+        day_labels: (@day_labels.to_json if @day_labels.any?),
         min_time: @min_time,
         max_time: @max_time,
         minute_step: @minute_step,
+        time_control: ("sliders" if @time_control == "sliders"),
         week_numbers: @week_numbers || nil,
         today_button: @today_button || nil,
         clear_button: @clear_button || nil,
         close_on_select: (false unless @close_on_select),
+        **@motion,
         placement: (@placement unless @placement == "bottom-start"),
         caption: ("dropdown" if @caption == "dropdown")
       }.compact.transform_keys { |key| :"date_picker_#{key}_value" }
@@ -228,6 +245,23 @@ module DatePicker
       return if value.blank?
 
       value.respond_to?(:strftime) ? value.to_date.iso8601 : value.to_s
+    end
+
+    # Days that can't be picked, and whether a range may run over them
+    def assign_disabled(disabled_dates:, disabled_weekdays:, contiguous:, end_on_disabled:)
+      @disabled_dates = Array.wrap(disabled_dates).map { |entry| disabled_entry(entry) }
+      @disabled_weekdays = Array.wrap(disabled_weekdays).map(&:to_i)
+      @gaps = { contiguous: contiguous || nil, end_on_disabled: end_on_disabled || nil }
+    end
+
+    # Available dates, events, holidays, day labels, the time control and motion, as the controller reads them
+    def assign_calendar_extras(enabled_dates:, events:, holidays:, day_labels:, time_control:, animation:, swipe:)
+      @enabled_dates = Array.wrap(enabled_dates).map { |entry| disabled_entry(entry) }
+      @events = events.to_h.to_h { |dates, text| [disabled_entry(dates), text.to_s] }
+      @holidays = Array.wrap(holidays).map { |entry| disabled_entry(entry) }
+      @day_labels = day_labels.to_h.to_h { |date, text| [iso_date(date), text.to_s] }
+      @time_control = time_control.to_s
+      @motion = { animation: animation || nil, swipe: swipe || nil }
     end
 
     def disabled_entry(entry)

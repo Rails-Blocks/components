@@ -1,0 +1,16 @@
+{
+  "component": "sniper_link",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "sniper_link/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "cbaa7986c42d65d7bcdb50f70291d15e4c7910025dba459e18119375d6dd1d65"
+    },
+    {
+      "path": "sniper_link/component.html.erb",
+      "relative_path": "component.html.erb",
+      "checksum": "b08fb55374343c835ef464b20dcff5c63ddbd7c8b04e1efce8daf12a23e287e9"
+    }
+  ]
+}

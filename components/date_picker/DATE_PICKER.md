@@ -122,8 +122,17 @@ yarn add vanilla-calendar-pro @floating-ui/dom
 | `min` / `max` | Date, String | `nil` | Earliest / latest selectable date |
 | `disabled_dates` | Array | `[]` | Dates, ISO strings or Date ranges that can't be picked |
 | `disabled_weekdays` | Array | `[]` | Weekdays that can't be picked, e.g. `[0, 6]` |
+| `contiguous` | Boolean | `false` | `:range` only: a range can't run over a disabled date. After the first day, the days past the next disabled date can't be picked, and an earlier day restarts the range |
+| `end_on_disabled` | Boolean | `false` | With `contiguous`: the first disabled date can still end the range, like a check-out on the morning a booking starts |
+| `enabled_dates` | Array | `[]` | Only these dates or ranges can be picked |
+| `events` | Hash | `{}` | Days with a dot and a popup: `{ Date.new(2026, 12, 10) => "Launch" }`, ranges allowed as keys |
+| `holidays` | Array | `[]` | Highlighted days that can still be picked |
+| `day_labels` | Hash | `{}` | A short label under each day, like a price: `{ Date.new(2026, 12, 10) => "$129" }` |
 | `min_time` / `max_time` | String | `nil` | Allowed hours for `:time` and `:datetime`, e.g. `"09:00"` |
 | `minute_step` | Integer | `15` | Minutes between time slots (typed times can use any minute) |
+| `animation` | Boolean | `false` | Slide between months and fade between views (off with reduced motion) |
+| `swipe` | Boolean | `false` | Swipe or drag the days to change the month |
+| `time_control` | Symbol | `:list` | `:sliders` shows hour and minute sliders under the calendar instead of the time list (`:datetime` only) |
 | `week_numbers` | Boolean | `false` | ISO week numbers (always on in `:week` mode) |
 | `today_button` | Boolean | `false` | Footer button: Today, Now, This week, This month or This year |
 | `clear_button` | Boolean | `false` | Footer button that clears the value |
@@ -193,6 +202,12 @@ For presets, write your own popover with the `popover`, `calendar` and `time` ta
 | `min` / `max` | String | `""` | `YYYY-MM-DD` limits, live |
 | `disabledDates` | Array | `[]` | `["2026-12-25", "2026-12-24:2026-12-26"]`, live |
 | `disabledWeekdays` | Array | `[]` | `[0, 6]` for weekends, live |
+| `contiguous` | Boolean | `false` | Range mode: a range can't run over a disabled date (typed ranges too) |
+| `endOnDisabled` | Boolean | `false` | With `contiguous`: the first disabled date can end the range, like a check-out |
+| `enabledDates` | Array | `[]` | Only these dates or ranges can be picked, live |
+| `events` | Object | `{}` | `{"2026-12-10": "Launch"}`: a dot and a popup, ranges allowed, live |
+| `holidays` | Array | `[]` | Highlighted days that can still be picked, live |
+| `dayLabels` | Object | `{}` | `{"2026-12-10": "$129"}`: a short label under each day, live |
 | `inline` | Boolean | `false` | Always-visible calendar |
 | `months` | Number | `1` | Months side by side |
 | `placement` | String | `"bottom-start"` | Floating UI placement |
@@ -202,6 +217,9 @@ For presets, write your own popover with the `popover`, `calendar` and `time` ta
 | `hourCycle` | Number | From locale | `12` or `24` |
 | `minTime` / `maxTime` | String | `"00:00"` / `"23:59"` | Allowed hours |
 | `minuteStep` | Number | `15` | Minutes between time slots |
+| `animation` | Boolean | `false` | Slide between months and fade between views (off with reduced motion) |
+| `swipe` | Boolean | `false` | Swipe or drag the days to change the month |
+| `timeControl` | String | `list` | `sliders` for hour and minute sliders under the calendar (datetime only) |
 | `weekNumbers` | Boolean | `false` | ISO week numbers |
 | `todayButton` | Boolean | `false` | Today button |
 | `clearButton` | Boolean | `false` | Clear button |
@@ -307,7 +325,7 @@ The hidden field (or the input) fires a regular `change` event, and the controll
 
 - Due date: `:date`, `today_button: true`.
 - Birthday: `:date`, `caption: :dropdown`, `max: Date.current`, `format: "long"`.
-- Booking or trip: `:range`, `months: 2`, `start_name`/`end_name`, `min: Date.current`.
+- Booking or trip: `:range`, `months: 2`, `start_name`/`end_name`, `min: Date.current`, booked nights in `disabled_dates` with `contiguous: true, end_on_disabled: true`.
 - Appointment: `:datetime`, `min_time`/`max_time`, `minute_step: 30`, `disabled_weekdays: [0, 6]`.
 - Shifts or availability: `:multiple` with `name: "shift[dates][]"`.
 - Reports: `:week`, `:month` or `:year`.

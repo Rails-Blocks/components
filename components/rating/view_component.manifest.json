@@ -1,0 +1,16 @@
+{
+  "component": "rating",
+  "implementation": "view_component",
+  "files": [
+    {
+      "path": "rating/component.rb",
+      "relative_path": "component.rb",
+      "checksum": "554d617875c86fd41d31d792b5db2cdd712ef60be5cafbefe61f33f2dc52863f"
+    },
+    {
+      "path": "rating/component.html.erb",
+      "relative_path": "component.html.erb",
+      "checksum": "fbf36978e113feb5831ece6d9a49e58472446c4e117bd91ab762b47799eba300"
+    }
+  ]
+}

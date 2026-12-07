@@ -1,0 +1,36 @@
+<!-- Keep examples in sync with app/views/shared/components/rating/USAGE.erb -->
+<div class="flex flex-col items-start gap-6">
+<%# ── 1. Rating input: native radios named `name:`, with `legend:` as the question. Click the selected star again
+     (or press Backspace) to clear it; the hidden empty input keeps the param in the request. %>
+<%= render Rating::Component.new(name: "rating", legend: "Rate this product") %>
+
+<%# ── 2. Selected on the server, with a name per option shown next to the stars on hover and selection.
+     With a model: name: "review[score]", value: @review.score %>
+<%= render Rating::Component.new(name: "review[score]", legend: "How was your experience?", value: 4,
+                                 labels: %w[Terrible Bad Okay Good Excellent], show_selection: true, placeholder: "Select a rating") %>
+
+<%# ── 3. Half steps: two radios per star submit 0.5, 1, 1.5… %>
+<%= render Rating::Component.new(name: "half_rating", legend: "Half stars", half: true, value: 3.5) %>
+
+<%# ── 4. Hearts, sizes and colors: icon (:star / :heart), size (:xs to :xl), color, max. %>
+<%= render Rating::Component.new(name: "love", legend: "Love it?", icon: :heart, size: :lg, max: 3, value: 2) %>
+<%= render Rating::Component.new(name: "quality", legend: "Quality", size: :sm, color: :neutral, max: 10, value: 7) %>
+
+<%# ── 5. Required, can't be cleared, legend for screen readers only. %>
+<%= render Rating::Component.new(name: "required_rating", legend: "Rate your stay", hide_legend: true, required: true, clearable: false) %>
+
+<%# ── 6. Disabled: shows the value, can't be changed or submitted. %>
+<%= render Rating::Component.new(name: "locked_rating", legend: "Your rating", value: 3, disabled: true) %>
+
+<%# ── 7. React to changes: the fieldset dispatches `rating:change` with the value in event.detail.value ("" once cleared). %>
+<%= render Rating::Component.new(name: "live_rating", legend: "Rate this answer",
+                                 html: { data: { action: "rating:change->feedback#save" } }) %>
+
+<%# ── 8. Read-only average: partial stars, read as "Rated 4.3 out of 5". No JavaScript. %>
+<%= render Rating::Component.new(readonly: true, value: 4.3) %>
+
+<%# ── 9. Read-only with the value and extra content, like a review count. %>
+<%= render Rating::Component.new(readonly: true, value: 4.6, size: :sm, show_value: true) do %>
+  <span class="text-sm text-neutral-500 dark:text-neutral-400">128 reviews</span>
+<% end %>
+</div>

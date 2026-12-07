@@ -1,0 +1,11 @@
+{
+  "component": "rating",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "rating/_rating.html.erb",
+      "relative_path": "_rating.html.erb",
+      "checksum": "eac2b99b884a9fb66c39d89155db1dd1b18d59caba58f8f1aee96174cef80dff"
+    }
+  ]
+}

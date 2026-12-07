@@ -1,0 +1,11 @@
+{
+  "component": "confetti",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "confetti/_confetti.html.erb",
+      "relative_path": "_confetti.html.erb",
+      "checksum": "cdf867c0fa41dc4c6774e7f1cb6a924bbd212f1ca8bf1e8debc9000277f85bc3"
+    }
+  ]
+}

@@ -719,6 +719,10 @@ em-emoji-picker {
   --dp-selected-bg: var(--color-neutral-900);
   --dp-selected-text: var(--color-white);
   --dp-ring: var(--color-neutral-400);
+  --dp-event: var(--color-blue-500);
+  --dp-holiday: var(--color-red-600);
+  --dp-popup-bg: var(--color-white);
+  --dp-popup-border: rgb(0 0 0 / 0.1);
   --dp-cell: 2.25rem; /* day size: 2.5rem on touch screens, 2.75rem in the bottom sheet */
   min-width: 0;
   max-width: 100%;
@@ -740,6 +744,10 @@ em-emoji-picker {
   --dp-selected-bg: var(--color-white);
   --dp-selected-text: var(--color-neutral-900);
   --dp-ring: var(--color-neutral-500);
+  --dp-event: var(--color-blue-400);
+  --dp-holiday: var(--color-red-400);
+  --dp-popup-bg: var(--color-neutral-800);
+  --dp-popup-border: rgb(255 255 255 / 0.1);
 }
 
 [data-vc="calendar"] button:focus-visible,
@@ -748,7 +756,7 @@ em-emoji-picker {
   z-index: 1;
   border-radius: 0.5rem;
   outline: 2px solid var(--dp-ring);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }
 
 [data-vc="calendar"]:focus-visible {
@@ -889,6 +897,162 @@ em-emoji-picker {
   transform: translateX(-50%);
 }
 
+/* Events: a colored dot under the day, and a popup on hover or keyboard focus */
+[data-vc="calendar"] [data-vc-date-btn].has-event::before {
+  content: "";
+  position: absolute;
+  bottom: 0.3rem;
+  left: 50%;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: var(--dp-event);
+  transform: translateX(-50%);
+}
+
+[data-vc="calendar"] [data-vc-date-today] [data-vc-date-btn].has-event::before {
+  margin-left: 0.2rem;
+}
+
+[data-vc="calendar"] [data-vc-date-today] [data-vc-date-btn].has-event::after {
+  margin-left: -0.2rem;
+}
+
+[data-vc="calendar"] [data-vc-date-popup] {
+  margin-top: 0.25rem;
+  width: max-content;
+  max-width: 14rem;
+  border: 1px solid var(--dp-popup-border);
+  background: var(--dp-popup-bg);
+  color: var(--dp-text);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  text-align: center;
+  transition: none;
+}
+
+/* Popups open on the day button itself (not the wider cell around it), sit centered under it,
+   and never catch the pointer, so they can't stay open or cover the days below */
+[data-vc="calendar"] [data-vc-date] > [data-vc-date-popup],
+[data-vc="calendar"] [data-vc-date] > [data-vc-date-popup]:hover,
+[data-vc="calendar"] [data-vc-date]:hover > [data-vc-date-popup] {
+  left: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+[data-vc="calendar"] [data-vc-date] > [data-vc-date-btn]:is(:hover, :focus-visible) + [data-vc-date-popup] {
+  opacity: 1;
+}
+
+/* Holidays: highlighted, still pickable */
+[data-vc="calendar"] [data-vc-date][data-vc-date-holiday]:not([data-vc-date-selected]) [data-vc-date-btn] {
+  color: var(--dp-holiday);
+}
+
+/* Day labels (like a price): taller days with a small line under the number */
+[data-vc="calendar"][data-date-picker-day-labels] [data-vc-date-btn] {
+  flex-direction: column;
+  min-height: calc(var(--dp-cell) + 0.5rem);
+  line-height: 1.1;
+}
+
+[data-vc="calendar"] [data-date-picker-day-label] {
+  font-size: 0.625rem;
+  font-weight: 500;
+  color: var(--dp-muted);
+}
+
+[data-vc="calendar"] [data-vc-date-selected] [data-date-picker-day-label] {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* No price on days that can't be picked, and no today dot under the label */
+[data-vc="calendar"] [data-vc-date][data-vc-date-disabled] [data-date-picker-day-label] {
+  visibility: hidden;
+}
+
+/* Contiguous ranges with endOnDisabled: the booked night after the check-in can only end the stay */
+[data-vc="calendar"] [data-vc-date][data-date-picker-checkout-only] [data-date-picker-day-label] {
+  visibility: hidden;
+}
+
+[data-vc="calendar"][data-date-picker-day-labels] [data-vc-date-today] [data-vc-date-btn]::after {
+  display: none;
+}
+
+/* Time sliders (data-date-picker-time-control-value="sliders"): the calendar's own hour and minute sliders */
+[data-vc="calendar"] [data-vc="time"] {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-color: var(--dp-popup-border);
+  align-items: center;
+}
+
+[data-vc="calendar"] [data-vc-time-input] input {
+  background: transparent;
+  color: var(--dp-text);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-vc="calendar"] [data-vc-time-input] input:hover {
+  background: var(--dp-hover);
+}
+
+[data-vc="calendar"] [data-vc-time-input] input:focus-visible {
+  outline: 2px solid var(--dp-ring);
+  outline-offset: -2px;
+}
+
+[data-vc="calendar"] [data-vc-time="keeping"] {
+  background: transparent;
+  color: var(--dp-muted);
+  font-weight: 500;
+}
+
+[data-vc="calendar"] [data-vc-time="keeping"]:hover {
+  background: var(--dp-hover);
+  color: var(--dp-text);
+}
+
+[data-vc="calendar"] [data-vc-time-range]::before,
+[data-vc="calendar"] [data-vc-time-range]::after {
+  background: var(--dp-outside);
+}
+
+[data-vc="calendar"] [data-vc-time-range] input {
+  background: transparent;
+}
+
+[data-vc="calendar"] [data-vc-time-range] input::-webkit-slider-runnable-track {
+  background: var(--dp-hover-strong);
+}
+
+[data-vc="calendar"] [data-vc-time-range] input::-moz-range-track {
+  background: var(--dp-hover-strong);
+}
+
+[data-vc="calendar"] [data-vc-time-range] input::-webkit-slider-thumb {
+  border-color: var(--dp-selected-bg);
+  background: var(--dp-selected-bg);
+}
+
+[data-vc="calendar"] [data-vc-time-range] input::-moz-range-thumb {
+  border-color: var(--dp-selected-bg);
+  background: var(--dp-selected-bg);
+}
+
+[data-vc="calendar"] [data-vc-time-range] input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--dp-ring);
+  outline-offset: 2px;
+}
+
+[data-vc="calendar"] [data-vc-time-range] input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--dp-ring);
+  outline-offset: 2px;
+}
+
 /* Range preview while picking the second date */
 [data-vc="calendar"] [data-vc-date][data-vc-date-hover] [data-vc-date-btn] {
   background: var(--dp-range);
@@ -915,6 +1079,19 @@ em-emoji-picker {
 
 [data-vc="calendar"] [data-vc-date][data-vc-date-selected="middle"][data-vc-date-month] [data-vc-date-btn] {
   color: var(--dp-text);
+}
+
+/* A disabled day inside a range (like a booked night) keeps the band unbroken but stays muted */
+[data-vc="calendar"] [data-vc-date][data-vc-date-selected="middle"][data-vc-date-disabled] [data-vc-date-btn] {
+  color: var(--dp-disabled);
+  text-decoration: line-through;
+}
+
+[data-vc="calendar"] [data-vc-date][data-vc-date-selected="middle"]:has(+ [data-vc-date-disabled]) [data-vc-date-btn],
+[data-vc="calendar"] [data-vc-date][data-vc-date-disabled] + [data-vc-date][data-vc-date-selected="middle"] [data-vc-date-btn],
+[data-vc="calendar"] [data-vc-date][data-vc-date-hover]:not([data-vc-date-hover^="first"]):not([data-vc-date-hover="last"]):has(+ [data-vc-date-disabled]) [data-vc-date-btn],
+[data-vc="calendar"] [data-vc-date][data-vc-date-disabled] + [data-vc-date][data-vc-date-hover]:not([data-vc-date-hover^="first"]):not([data-vc-date-hover="last"]) [data-vc-date-btn] {
+  border-radius: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -975,6 +1152,20 @@ em-emoji-picker {
 }
 
 /* Month & year grids */
+/* 3 columns like most pickers: 15 years in 5 rows, 12 months in 4 rows */
+[data-vc="calendar"] :is([data-vc="years"], [data-vc="months"]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem 0.5rem;
+  align-content: start;
+  width: calc(7 * var(--dp-cell)); /* as wide as the days, so the popover keeps its size */
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+[data-vc="calendar"] :is([data-vc-years="row"], [data-vc-months="row"]) {
+  display: contents;
+}
+
 [data-vc="calendar"] [data-vc-months-month],
 [data-vc="calendar"] [data-vc-years-year] {
   height: 2.5rem;
@@ -1155,7 +1346,7 @@ em-emoji-picker {
 
 [data-date-picker-sheet] [data-date-picker-time-list] {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.375rem;
   width: auto;
   max-height: min(20rem, 50dvh);

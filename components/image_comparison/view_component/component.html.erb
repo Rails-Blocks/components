@@ -1,0 +1,16 @@
+<%= tag.div(**root_attributes) do %>
+  <div class="absolute inset-0"><%= before_media %><%= label_badge(:before) %></div>
+  <div class="<%= after_layer_classes %>"><%= after_media %><%= label_badge(:after) %></div>
+  <%= tag.input(**input_attributes) %>
+  <div aria-hidden="true" class="<%= divider_classes %>">
+    <div class="<%= line_classes %>">
+      <% if grip? %>
+        <div data-image-comparison-handle class="<%= handle_classes %>"></div>
+      <% else %>
+        <div data-image-comparison-handle class="<%= handle_classes %>">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-5" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><%= arrow_paths %></svg>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

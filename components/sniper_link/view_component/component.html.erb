@@ -1,0 +1,10 @@
+<%= content_tag(tag_name, **element_attributes) do %>
+  <%= content %>
+  <%= content_tag(:a, hidden: true, class: link_class, data: { sniper_link_target: "link" }) do %>
+    <span data-sniper-link-target="icon" class="<%= icon_class %>" aria-hidden="true"></span>
+    <span data-sniper-link-target="label"><%= placeholder_label %></span>
+    <%= arrow_icon if variant == :inline %>
+    <span class="sr-only">(opens in a new tab)</span>
+  <% end %>
+  <%= content_tag(fallback_tag, fallback, hidden: true, class: fallback_class, data: { sniper_link_target: "fallback" }) if fallback %>
+<% end %>

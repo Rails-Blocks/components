@@ -1,0 +1,56 @@
+<% if readonly? %>
+  <% stars = capture do %>
+    <%= tag.div(**stars_attributes) do %>
+      <% fill_widths.each do |width| %>
+        <span class="relative block <%= icon_size %>">
+          <%= tag.svg(**svg_attributes, class: "#{icon_size} #{empty_color}") { tag.path(d: icon_path) } %>
+          <span class="absolute inset-y-0 start-0 overflow-hidden" style="width: <%= width %>%">
+            <%= tag.svg(**svg_attributes, class: "#{icon_size} max-w-none #{fill_color}") { tag.path(d: icon_path) } %>
+          </span>
+        </span>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if wrapped? %>
+    <%= tag.div(**wrapper_attributes) do %>
+      <%= stars %>
+      <% if show_value? %><span class="text-sm font-semibold text-neutral-900 tabular-nums dark:text-white"><%= display_value %></span><% end %>
+      <%= content %>
+    <% end %>
+  <% else %>
+    <%= stars %>
+  <% end %>
+<% else %>
+  <%= tag.fieldset(**fieldset_attributes) do %>
+    <legend class="<%= hide_legend? ? "sr-only" : "mb-2 text-sm font-medium text-neutral-900 dark:text-neutral-100" %>"><%= legend %></legend>
+    <% icons = capture do %>
+      <div class="group/rating flex w-fit">
+        <%# Sent when the rating is cleared, so the param is never missing %>
+        <input type="hidden" name="<%= name %>" value="">
+        <% options.each do |option| %>
+          <label class="<%= label_classes(option) %>">
+            <%= tag.input(**radio_attributes(option)) %>
+            <span class="sr-only"><%= option[:text] %></span>
+            <% svg = tag.svg(**svg_attributes, class: input_svg_classes(option)) do %>
+              <path class="<%= empty_color %>" d="<%= icon_path %>"></path>
+              <path class="<%= fill_color %> opacity-(--star-fill)" d="<%= icon_path %>"></path>
+            <% end %>
+            <% if half? %>
+              <span class="block overflow-hidden <%= half_width %>"><%= svg %></span>
+            <% else %>
+              <%= svg %>
+            <% end %>
+          </label>
+        <% end %>
+      </div>
+    <% end %>
+    <% if show_selection? %>
+      <div class="flex items-center gap-3">
+        <%= icons %>
+        <span data-rating-target="label" class="text-sm text-neutral-500 dark:text-neutral-400" aria-hidden="true"><%= selection_text %></span>
+      </div>
+    <% else %>
+      <%= icons %>
+    <% end %>
+  <% end %>
+<% end %>

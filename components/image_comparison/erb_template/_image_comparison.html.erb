@@ -1,0 +1,174 @@
+<%# Image Comparison (requires image_comparison_controller.js). Same options and markup as ImageComparison::Component.
+
+    render "shared/components/image_comparison/image_comparison",
+      before_src: url_for(@post.before_photo), before_alt: "Kitchen before the renovation",
+      after_src: url_for(@post.after_photo), after_alt: "Kitchen after the renovation",
+      before_label: "Before", after_label: "After"
+
+    A before/after slider: the controller only writes --position on the frame; the after layer is clipped
+    with clip-path and the divider moved with translate from that one property.
+
+    Locals: before_src, before_alt (required unless before_content), after_src, after_alt (required unless after_content), position (50, clamped to 0-100),
+    orientation (:horizontal / :vertical), hover (false), hint (false), step (1), before_label, after_label,
+    show_labels (true), aria_label, handle (:circle / :grip), aspect ("aspect-3/2"), rounded ("rounded-xl"),
+    before_image_classes, after_image_classes, image_options, before_image_options, after_image_options
+    (extra <img> attributes: width, height, srcset…), classes, html (extra frame attributes: id, data, aria…),
+    before_content / after_content (your own media instead of before_src / after_src; give it
+    "pointer-events-none absolute inset-0 size-full object-cover"). %>
+<%
+  pick = lambda do |option, given, allowed|
+    symbol = given.to_s.to_sym
+    raise ArgumentError, "#{option} must be one of #{allowed.join(', ')}" unless allowed.include?(symbol)
+
+    symbol
+  end
+  orientation = pick.call(:orientation, local_assigns.fetch(:orientation, :horizontal), %i[horizontal vertical])
+  handle = pick.call(:handle, local_assigns.fetch(:handle, :circle), %i[circle grip])
+
+  before_alt = local_assigns[:before_alt]
+  after_alt = local_assigns[:after_alt]
+
+  position = Float(local_assigns.fetch(:position, 50), exception: false)
+  raise ArgumentError, "position must be a number from 0 to 100" if position.nil? || !position.finite?
+
+  position = position.clamp(0.0, 100.0)
+  step = Float(local_assigns.fetch(:step, 1), exception: false)
+  raise ArgumentError, "step must be a number greater than 0" if step.nil? || !step.finite? || !step.positive?
+
+  before_src = local_assigns[:before_src].presence
+  after_src = local_assigns[:after_src].presence
+  before_content = local_assigns[:before_content]
+  after_content = local_assigns[:after_content]
+  raise ArgumentError, "before_src is required (or pass your own media with before_content)" if before_src.nil? && before_content.blank?
+  raise ArgumentError, "after_src is required (or pass your own media with after_content)" if after_src.nil? && after_content.blank?
+  raise ArgumentError, "before_alt is required (pass \"\" only for a decorative image)" if before_alt.nil? && before_content.blank?
+  raise ArgumentError, "after_alt is required (pass \"\" only for a decorative image)" if after_alt.nil? && after_content.blank?
+
+  hover = local_assigns.fetch(:hover, false) ? true : false
+  hint = local_assigns.fetch(:hint, false) ? true : false
+  before_label = local_assigns[:before_label].presence
+  after_label = local_assigns[:after_label].presence
+  show_labels = local_assigns.fetch(:show_labels, true) ? true : false
+  aria_label = local_assigns[:aria_label].presence
+  aria_label ||= if before_label && after_label
+                   "#{before_label.upcase_first} and #{after_label.downcase} comparison"
+                 else
+                   "Before and after comparison"
+                 end
+  aspect = local_assigns.fetch(:aspect, "aspect-3/2")
+  rounded = local_assigns.fetch(:rounded, "rounded-xl")
+  image_options = local_assigns.fetch(:image_options, {})
+  classes = local_assigns[:classes]
+  html = local_assigns.fetch(:html, {})
+  format_number = ->(number) { number == number.to_i ? number.to_i.to_s : number.to_s }
+
+  image_classes = "pointer-events-none absolute inset-0 size-full object-cover"
+  root_classes = "group/compare relative isolate w-full overflow-hidden bg-neutral-200 select-none [--position:50%] " \
+                 "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] dark:bg-neutral-800"
+  # The grip has no ring of its own, so the focus ring goes on the frame.
+  grip_focus_classes = "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-neutral-900 " \
+                       "dark:has-[:focus-visible]:outline-white"
+  label_classes = "absolute rounded-full bg-black/45 px-2.5 py-1 text-xs font-medium text-white ring-1 ring-white/15 backdrop-blur-md"
+  orientation_classes = {
+    horizontal: {
+      root: "cursor-ew-resize touch-pan-y",
+      after_layer: "absolute inset-0 [clip-path:inset(0_0_0_var(--position))] rtl:[clip-path:inset(0_var(--position)_0_0)]",
+      divider: "pointer-events-none absolute inset-0 translate-x-(--position) rtl:-translate-x-(--position)",
+      before_label: "start-3 top-3",
+      after_label: "end-3 top-3"
+    },
+    vertical: {
+      root: "cursor-ns-resize touch-pan-x",
+      after_layer: "absolute inset-0 [clip-path:inset(var(--position)_0_0_0)]",
+      divider: "pointer-events-none absolute inset-0 translate-y-(--position)",
+      before_label: "start-3 top-3",
+      after_label: "start-3 bottom-3"
+    }
+  }.fetch(orientation)
+  line_classes = {
+    circle: {
+      horizontal: "absolute inset-y-0 start-0 -ms-px w-0.5 bg-white shadow-[0_0_8px_rgb(0_0_0/0.35)]",
+      vertical: "absolute inset-x-0 top-0 -mt-px h-0.5 bg-white shadow-[0_0_8px_rgb(0_0_0/0.35)]"
+    },
+    grip: {
+      horizontal: "absolute inset-y-0 start-0 -ms-px w-0.5 bg-white/90 shadow-[0_0_6px_rgb(0_0_0/0.3)]",
+      vertical: "absolute inset-x-0 top-0 -mt-px h-0.5 bg-white/90 shadow-[0_0_6px_rgb(0_0_0/0.3)]"
+    }
+  }.fetch(handle).fetch(orientation)
+  handle_classes = if handle == :grip
+                     {
+                       horizontal: "pointer-events-auto absolute top-1/2 left-1/2 h-9 w-2 -translate-1/2 rounded-full bg-white shadow-[0_1px_8px_rgb(0_0_0/0.3)] " \
+                                   "ring-1 ring-black/5 transition-[height] duration-200 ease-out group-hover/compare:h-11 group-data-dragging/compare:h-12 " \
+                                   "motion-reduce:transition-none",
+                       vertical: "pointer-events-auto absolute top-1/2 left-1/2 h-2 w-9 -translate-1/2 rounded-full bg-white shadow-[0_1px_8px_rgb(0_0_0/0.3)] " \
+                                 "ring-1 ring-black/5 transition-[width] duration-200 ease-out group-hover/compare:w-11 group-data-dragging/compare:w-12 " \
+                                 "motion-reduce:transition-none"
+                     }.fetch(orientation)
+                   else
+                     "pointer-events-auto absolute top-1/2 left-1/2 flex size-10 -translate-1/2 items-center justify-center rounded-full " \
+                       "bg-white text-neutral-800 shadow-[0_2px_12px_rgb(0_0_0/0.3)] ring-1 ring-black/5 transition-[scale,box-shadow] " \
+                       "duration-200 ease-out group-hover/compare:scale-105 group-data-dragging/compare:scale-110 " \
+                       "group-has-[:focus-visible]/compare:ring-2 group-has-[:focus-visible]/compare:ring-neutral-900 " \
+                       "group-has-[:focus-visible]/compare:ring-offset-2 group-has-[:focus-visible]/compare:ring-offset-white " \
+                       "motion-reduce:transition-none"
+                   end
+  arrow_paths = {
+    horizontal: '<path d="M7.5 6 3.5 10l4 4"></path><path d="m12.5 6 4 4-4 4"></path>',
+    vertical: '<path d="M6 7.5 10 3.5l4 4"></path><path d="m6 12.5 4 4 4-4"></path>'
+  }.fetch(orientation).html_safe
+
+  image = lambda do |src, alt, extra_classes, side_options|
+    options = image_options.merge(side_options || {})
+    attributes = { src: src, alt: alt, draggable: "false", loading: "lazy", decoding: "async" }.merge(options.except(:class))
+    attributes[:class] = [image_classes, extra_classes, options[:class]].compact_blank.join(" ")
+    tag.img(**attributes)
+  end
+  before_media = before_content.presence || image.call(before_src, before_alt, local_assigns[:before_image_classes], local_assigns[:before_image_options])
+  after_media = after_content.presence || image.call(after_src, after_alt, local_assigns[:after_image_classes], local_assigns[:after_image_options])
+
+  badge = lambda do |text, side|
+    tag.span(text, class: "#{label_classes} #{orientation_classes[:"#{side}_label"]}") if text && show_labels
+  end
+
+  data = { controller: "image-comparison" }
+  data[:image_comparison_position_value] = format_number.call(position) unless position == 50
+  data[:image_comparison_orientation_value] = "vertical" if orientation == :vertical
+  data[:image_comparison_hover_value] = "true" if hover
+  data[:image_comparison_hint_value] = "true" if hint
+  data[:image_comparison_step_value] = format_number.call(step) unless step == 1
+  data[:image_comparison_before_label_value] = before_label.downcase if before_label
+  data[:image_comparison_after_label_value] = after_label.downcase if after_label
+
+  # Inline --position wins over the [--position:50%] class, so the first paint matches the position.
+  position_style = "--position: #{format_number.call(position)}%" unless position == 50
+  style = [position_style, html[:style]].compact.join("; ").presence
+
+  root_attributes = html.merge(
+    class: [root_classes, aspect, rounded, orientation_classes[:root], (grip_focus_classes if handle == :grip),
+            classes, html[:class]].compact_blank.join(" "),
+    style: style,
+    data: data.merge(html[:data] || {})
+  ).compact
+  input_attributes = {
+    type: "range", min: 0, max: 100, step: format_number.call(step), value: position.round, tabindex: 0,
+    aria: { label: aria_label },
+    data: { image_comparison_target: "input" },
+    class: "pointer-events-none absolute inset-0 size-full appearance-none opacity-0"
+  }
+%>
+<%= tag.div(**root_attributes) do %>
+  <div class="absolute inset-0"><%= before_media %><%= badge.call(before_label, :before) %></div>
+  <div class="<%= orientation_classes[:after_layer] %>"><%= after_media %><%= badge.call(after_label, :after) %></div>
+  <%= tag.input(**input_attributes) %>
+  <div aria-hidden="true" class="<%= orientation_classes[:divider] %>">
+    <div class="<%= line_classes %>">
+      <% if handle == :grip %>
+        <div data-image-comparison-handle class="<%= handle_classes %>"></div>
+      <% else %>
+        <div data-image-comparison-handle class="<%= handle_classes %>">
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-5" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><%= arrow_paths %></svg>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

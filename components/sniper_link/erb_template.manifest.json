@@ -1,0 +1,11 @@
+{
+  "component": "sniper_link",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "sniper_link/_sniper_link.html.erb",
+      "relative_path": "_sniper_link.html.erb",
+      "checksum": "7e933d3fa5fa16291cfedbdbad98285ce5fecb1d5e52358c69bb38573881f02f"
+    }
+  ]
+}

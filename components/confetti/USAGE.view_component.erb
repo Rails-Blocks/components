@@ -1,0 +1,49 @@
+<!-- Keep examples in sync with app/views/shared/components/confetti/USAGE.erb -->
+<% party_icon = capture do %><svg xmlns="http://www.w3.org/2000/svg" class="size-4" width="18" height="18" viewBox="0 0 18 18"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" stroke="currentColor"><path d="M2.795,13.957L5.568,4.846c.22-.722,1.13-.95,1.664-.416l6.339,6.339c.534,.534,.306,1.444-.416,1.664l-9.112,2.773c-.765,.233-1.481-.482-1.248-1.248Z"></path><line x1="6.825" y1="14.359" x2="4.654" y2="7.848"></line><line x1="10.346" y1="13.287" x2="7.475" y2="4.673"></line><path d="M16.743,2.492l-.946-.315-.316-.947c-.102-.306-.609-.306-.711,0l-.316,.947-.946,.315c-.153,.051-.257,.194-.257,.356s.104,.305,.257,.356l.946,.315,.316,.947c.051,.153,.194,.256,.355,.256s.305-.104,.355-.256l.316-.947,.946-.315c.153-.051,.257-.194,.257-.356s-.104-.305-.257-.356Z" fill="currentColor" data-stroke="none" stroke="none"></path><circle cx="12.75" cy="5.25" r=".75" fill="currentColor" data-stroke="none" stroke="none"></circle><path d="M10,3.439c.184-.133,.588-.465,.823-1.048,.307-.763,.118-1.442,.055-1.64"></path><path d="M14.561,8c.133-.184,.465-.588,1.048-.823,.763-.307,1.442-.118,1.64-.055"></path></g></svg><% end %>
+<div class="flex flex-col items-start gap-6">
+<%# ── 1. Button burst: `label:` renders a styled button that bursts confetti from itself on click. %>
+<%= render Confetti::Component.new(label: "Celebrate") %>
+
+<%# ── 1b. Same, with an icon: pass the content as a block (or with_content). Only values that differ from the defaults are written. %>
+<%= render Confetti::Component.new(particle_count: 60) do %>
+  <%= party_icon %>
+  Celebrate
+<% end %>
+
+<%# ── 2. Custom colors, shapes and emoji. Shapes: "square", "strip", "circle", "star", or any text such as an emoji.
+     variant: :secondary is the bordered button; variant: :none leaves the styling to you. %>
+<div class="flex flex-wrap items-center gap-3">
+  <%= render Confetti::Component.new(label: "Stars", variant: :secondary, shapes: ["star"], colors: ["#facc15", "#fbbf24", "#fde68a", "#f59e0b"], scalar: 1.3) %>
+  <%= render Confetti::Component.new(label: "Emoji", variant: :secondary, shapes: ["🎉", "✨", "🥳", "🎈"], particle_count: 40) %>
+  <%= render Confetti::Component.new(label: "Snow", variant: :secondary, shapes: ["❄️"], particle_count: 40, spread: 160, velocity: 22, gravity: 0.15, scalar: 0.6, duration: 5000) %>
+</div>
+
+<%# ── 3. Cannons on form submit: wrap the form and fire on `submit` (the event bubbles up to the wrapper).
+     The confetti is removed if the page is replaced, so this suits forms answered with a Turbo Stream.
+     After a redirect, celebrate on the next page with auto_fire (example 5). %>
+<%= render Confetti::Component.new(tag: :div, on: :submit, effect: :cannons, particle_count: 240, classes: "w-full max-w-sm") do %>
+  <%= form_with url: "#", class: "flex gap-2" do |form| %>
+    <%= form.email_field :email, placeholder: "john@example.com", required: true, class: "block w-full rounded-lg border-0 px-3 py-2 text-sm ring-1 ring-neutral-300 ring-inset dark:bg-neutral-700 dark:ring-neutral-600" %>
+    <%= form.submit "Join", class: "rounded-lg bg-neutral-800 px-3.5 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-800" %>
+  <% end %>
+<% end %>
+
+<%# ── 4. Fireworks: round bursts at random spots across the screen. %>
+<%= render Confetti::Component.new(label: "Launch fireworks", effect: :fireworks) %>
+
+<%# ── 5. Celebrate after a successful action: auto_fire fires once when the element connects (skipped on Turbo previews).
+     Render it on the success page, in the flash, or in a Turbo Stream:
+       turbo_stream.append("flashes") { render Confetti::Component.new(auto_fire: true, effect: :cannons) }
+     Without a block it is an empty <div>; with one it wraps your message. auto_fire has no click trigger unless you pass on:.
+     The message below fires on click instead, so this page only celebrates once: add auto_fire: true in your app. %>
+<%= render Confetti::Component.new(auto_fire: true, effect: :cannons) %>
+<%= render Confetti::Component.new(tag: :div, on: :click, origin: :viewport, shapes: ["🎉", "🥳"], html: { role: "status" }, classes: "cursor-pointer rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 dark:bg-green-500/10 dark:text-green-300") do %>
+  Your first sale! 🎉
+<% end %>
+
+<%# ── 6. Fire from JavaScript: listen to a window event, then
+       window.dispatchEvent(new CustomEvent("confetti:fire", { detail: { effect: "fireworks" } }))
+     Extra data controllers and actions in html: are added next to confetti's, not instead of them. %>
+<%= render Confetti::Component.new(tag: :div, on: "confetti:fire@window") %>
+<%= render Confetti::Component.new(label: "Pop", html: { data: { action: "click->sound#play" } }) %>
+</div>

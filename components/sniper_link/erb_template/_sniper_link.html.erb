@@ -1,0 +1,90 @@
+<%# Sniper Link (requires sniper_link_controller.js). Same options and markup as SniperLink::Component.
+
+    render "shared/components/sniper_link/sniper_link", email: user.email, from: "hello@example.com"
+    render "shared/components/sniper_link/sniper_link", email: user.email, from: "example.com", variant: :inline, content: "…"   (or pass the content as a block)
+
+    Wires data-controller="sniper-link" on a wrapper holding a link that opens the reader's inbox, searched for your
+    email, and a fallback line for providers without a link. Content goes before the link. Only values that differ
+    from the controller defaults are written.
+
+    Locals: email, from (address or domain), subject, newer_than ("1d"; "" for all time), provider (force an id),
+    label ("Open {provider}"), favicon_url ("" for a plain email icon), variant (:button / :inline / :none),
+    fallback (text, or false for none), tag (:div), classes, link_classes, fallback_classes,
+    html (extra wrapper attributes: id, data, aria…), content (or pass a block). %>
+<%
+  pick = lambda do |option, given, allowed|
+    symbol = given.to_s.to_sym
+    raise ArgumentError, "#{option} must be one of #{allowed.join(', ')}" unless allowed.include?(symbol)
+
+    symbol
+  end
+
+  # Same defaults as sniper_link_controller.js.
+  default_newer_than = "1d"
+  default_label = "Open {provider}"
+  default_favicon_url = "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https%3A%2F%2F{domain}&size=64"
+
+  texts = %i[email from subject provider].index_with { |option| local_assigns[option].to_s.strip.presence }
+  newer_than = local_assigns[:newer_than]&.to_s
+  label = local_assigns[:label].presence&.to_s
+  favicon_url = local_assigns[:favicon_url]&.to_s
+  variant = pick.call(:variant, local_assigns.fetch(:variant, :button), %i[button inline none])
+  fallback = local_assigns.fetch(:fallback, "Check your inbox for our email.")
+  raise ArgumentError, "fallback must be text or false" if fallback == true
+
+  fallback = fallback.presence
+  tag_name = local_assigns.fetch(:tag, :div).to_sym
+  html = local_assigns.fetch(:html, {})
+
+  link_classes = {
+    button: "flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 bg-white px-3.5 py-2 text-sm font-medium " \
+            "text-neutral-800 shadow-xs transition-colors duration-150 ease-out select-none hover:bg-neutral-50 focus-visible:outline-2 " \
+            "focus-visible:outline-offset-2 focus-visible:outline-neutral-600 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-100 " \
+            "dark:hover:bg-neutral-700 dark:focus-visible:outline-neutral-200",
+    inline: "-my-1 -mr-2 flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-neutral-900 transition-colors " \
+            "duration-150 ease-out hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600 " \
+            "dark:text-white dark:hover:bg-white/10 dark:focus-visible:outline-neutral-200",
+    none: nil
+  }
+  icon_classes = { button: "size-4 shrink-0 *:size-full", inline: "size-3.5 shrink-0 *:size-full", none: "inline-block size-4 shrink-0 align-middle *:size-full" }
+  fallback_classes = {
+    button: "text-center text-sm text-neutral-500 dark:text-neutral-400",
+    inline: "shrink-0 text-sm text-neutral-500 dark:text-neutral-400",
+    none: nil
+  }
+
+  # Only what differs from the controller defaults.
+  data = { controller: "sniper-link" }
+  texts.each { |option, text| data[:"sniper_link_#{option}_value"] = text if text }
+  data[:sniper_link_newer_than_value] = newer_than unless newer_than.nil? || newer_than == default_newer_than
+  data[:sniper_link_label_value] = label unless label.nil? || label == default_label
+  data[:sniper_link_favicon_url_value] = favicon_url unless favicon_url.nil? || favicon_url == default_favicon_url
+
+  extra_data = (html[:data] || {}).dup
+  # Extra controllers and actions run alongside the sniper link, they don't replace it.
+  data[:controller] = [data[:controller], extra_data.delete(:controller)].compact.join(" ")
+  data[:action] = extra_data.delete(:action).presence
+
+  attributes = html.merge(
+    class: [local_assigns[:classes], html[:class]].compact.join(" ").presence,
+    data: data.merge(extra_data).compact
+  ).compact
+  link_class = [link_classes[variant], local_assigns[:link_classes]].compact.join(" ").presence
+  fallback_class = [fallback_classes[variant], local_assigns[:fallback_classes]].compact.join(" ").presence
+  # Shown until the controller writes the provider's name, and only while the link is visible.
+  placeholder_label = (label || default_label).gsub("{provider}", "your inbox")
+
+  # A content: local first. Without a block, a bare yield returns the page's layout content. Yielding a String reads the
+  # block when there is one, and an empty content_for key when there is not (a Symbol would always read content_for).
+  body = local_assigns.key?(:content) ? local_assigns[:content] : capture { yield("sniper_link_content") }.presence
+%>
+<%= content_tag(tag_name, **attributes) do %>
+  <%= body %>
+  <%= content_tag(:a, hidden: true, class: link_class, data: { sniper_link_target: "link" }) do %>
+    <span data-sniper-link-target="icon" class="<%= icon_classes[variant] %>" aria-hidden="true"></span>
+    <span data-sniper-link-target="label"><%= placeholder_label %></span>
+    <% if variant == :inline %><svg xmlns="http://www.w3.org/2000/svg" class="size-3.5 shrink-0 text-neutral-400 dark:text-neutral-500" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.25 12.75l7.5-7.5"></path><path d="M6.75 5.25h6v6"></path></svg><% end %>
+    <span class="sr-only">(opens in a new tab)</span>
+  <% end %>
+  <%= content_tag(variant == :inline ? :span : :p, fallback, hidden: true, class: fallback_class, data: { sniper_link_target: "fallback" }) if fallback %>
+<% end %>

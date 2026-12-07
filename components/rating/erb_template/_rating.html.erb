@@ -1,0 +1,201 @@
+<%# Rating (input: rating_controller.js; read-only: no JavaScript). Same options and markup as Rating::Component.
+
+    render "shared/components/rating/rating", name: "review[score]", legend: "Rate this product", value: @review.score
+    render "shared/components/rating/rating", readonly: true, value: 4.3, show_value: true, content: "128 reviews"
+
+    Inputs are native radio buttons: the fill and the hover preview are CSS, so they work without JavaScript.
+    Read-only ratings are one image for assistive tech (role="img" with an aria-label) with partial icons.
+
+    Locals: name and legend (both required for inputs), value (selected value, or the average when readonly),
+    readonly (false), max (5), icon (:star / :heart), size (:xs / :sm / :md / :lg / :xl), color (:amber / :yellow /
+    :orange / :rose / :red / :neutral; :amber for stars, :rose for hearts), half (false), clearable (true),
+    labels (Array or Hash of option names), hide_legend (false), show_selection (false), placeholder ("No rating"),
+    show_value (readonly, false), required, disabled, classes, html (extra attributes: id, data, aria…),
+    content (readonly: shown after the icons, e.g. a review count). %>
+<%
+  pick = lambda do |option, given, allowed|
+    symbol = given.to_s.to_sym
+    raise ArgumentError, "#{option} must be one of #{allowed.join(', ')}" unless allowed.include?(symbol)
+
+    symbol
+  end
+
+  icons = {
+    star: { noun: "star", path: "M10 2.1l2.29 5.34 5.79.53-4.37 3.84 1.29 5.67L10 14.5l-5 2.98 1.29-5.67-4.37-3.84 5.79-.53L10 2.1Z" },
+    heart: { noun: "heart", path: "M10 16.9s-6.9-4.07-6.9-9.03A3.62 3.62 0 0 1 6.72 4.25c1.43 0 2.62.78 3.28 1.97a3.73 3.73 0 0 1 3.28-1.97 3.62 3.62 0 0 1 3.62 3.62c0 4.96-6.9 9.03-6.9 9.03Z" }
+  }
+  # icon: size of one icon. half: width of one half, and the shift that shows the right half.
+  sizes = {
+    xs: { icon: "size-4", half: "w-2", shift: "-ml-2" },
+    sm: { icon: "size-5", half: "w-2.5", shift: "-ml-2.5" },
+    md: { icon: "size-6", half: "w-3", shift: "-ml-3" },
+    lg: { icon: "size-7", half: "w-3.5", shift: "-ml-3.5" },
+    xl: { icon: "size-8", half: "w-4", shift: "-ml-4" }
+  }
+  colors = {
+    amber: "text-amber-400",
+    yellow: "text-yellow-400",
+    orange: "text-orange-500",
+    rose: "text-rose-500",
+    red: "text-red-500",
+    neutral: "text-neutral-900 dark:text-white"
+  }
+
+  icon = pick.call(:icon, local_assigns.fetch(:icon, :star), icons.keys)
+  size = pick.call(:size, local_assigns.fetch(:size, :md), sizes.keys)
+  color = pick.call(:color, local_assigns[:color] || { star: :amber, heart: :rose }[icon], colors.keys)
+  max = local_assigns.fetch(:max, 5)
+  raise ArgumentError, "max must be an Integer from 1 to 10" unless max.is_a?(Integer) && max.between?(1, 10)
+
+  readonly = local_assigns.fetch(:readonly, false) ? true : false
+  half = local_assigns.fetch(:half, false) ? true : false
+  icon_path = icons[icon][:path]
+  noun = icons[icon][:noun]
+  icon_size = sizes[size][:icon]
+  half_width = sizes[size][:half]
+  shift = sizes[size][:shift]
+  fill_color = colors[color]
+  empty_color = "text-neutral-300 dark:text-neutral-700"
+  classes = local_assigns[:classes]
+  html = local_assigns.fetch(:html, {})
+  svg_attributes = { xmlns: "http://www.w3.org/2000/svg", width: "20", height: "20", viewBox: "0 0 20 20", fill: "currentColor",
+                     stroke: "currentColor", "stroke-width": "1.5", "stroke-linejoin": "round", "aria-hidden": "true" }
+
+  if readonly
+    value = Float(local_assigns[:value].to_s, exception: false)
+    raise ArgumentError, "value must be a number for a readonly rating" unless value
+
+    value = value.clamp(0, max)
+
+    show_value = local_assigns.fetch(:show_value, false)
+    content = local_assigns[:content]
+    display_value = format("%.1f", value)
+    wrapped = show_value || content.present?
+    stars_attributes = { role: "img", aria: { label: "Rated #{display_value} out of #{max}" }, class: "flex gap-0.5" }
+    unless wrapped
+      stars_attributes = html.merge(stars_attributes).merge(
+        class: ["flex gap-0.5", classes, html[:class]].compact.join(" "),
+        aria: stars_attributes[:aria].merge(html[:aria] || {})
+      )
+    end
+    # Width of the filled copy of each icon, in percent.
+    fill_widths = (0...max).map { |index| ((value - index).clamp(0, 1) * 100).round }
+  else
+    name = local_assigns[:name]
+    legend = local_assigns[:legend]
+    raise ArgumentError, "name is required for a rating input" if name.blank?
+    raise ArgumentError, "legend is required for a rating input (use hide_legend: true to hide it)" if legend.blank?
+
+    hide_legend = local_assigns.fetch(:hide_legend, false)
+    clearable = local_assigns.fetch(:clearable, true)
+    show_selection = local_assigns.fetch(:show_selection, false)
+    placeholder = local_assigns.fetch(:placeholder, "No rating")
+    required = local_assigns.fetch(:required, false)
+    disabled = local_assigns.fetch(:disabled, false)
+    selected = Float(local_assigns[:value].to_s, exception: false)
+    labels = local_assigns[:labels]
+
+    steps = half ? (1..(max * 2)).map { |step| Rational(step, 2) } : (1..max).map(&:to_r)
+    if labels.is_a?(Array) && labels.size != steps.size
+      raise ArgumentError, "labels must have #{steps.size} entries (one per value), got #{labels.size}"
+    end
+    raise ArgumentError, "labels must be an Array or a Hash" unless labels.nil? || labels.is_a?(Array) || labels.respond_to?(:key?)
+
+    options = steps.each_with_index.map do |number, index|
+      whole = number.denominator == 1
+      option_value = whole ? number.to_i.to_s : number.to_f.to_s
+      # Hash labels can use numbers, strings or symbols as keys: { 1 => "Bad" }, { "2.5" => "Okay" }.
+      label = if labels.is_a?(Array)
+                labels[index]
+              elsif labels
+                key = [whole ? number.to_i : number.to_f, option_value, option_value.to_sym].find { |candidate| labels.key?(candidate) }
+                key.nil? ? nil : labels[key]
+              end
+      label = label.presence&.to_s
+      text = "#{option_value} #{noun.pluralize(number == 1 ? 1 : 2)}"
+      { value: option_value, label: label, text: label ? "#{text}, #{label}" : text,
+        checked: !selected.nil? && (selected - number).abs < 0.001, left: half && !whole }
+    end
+
+    data = { controller: "rating" }
+    data[:rating_clearable_value] = "false" unless clearable
+    data[:rating_placeholder_value] = placeholder if show_selection
+    extra_data = (html[:data] || {}).dup
+    # Extra actions run after the rating actions, they don't replace them.
+    data[:action] = ["click->rating#toggle keydown->rating#keydown change->rating#change",
+                     ("mouseover->rating#preview mouseleave->rating#restore" if show_selection), extra_data.delete(:action)].compact.join(" ")
+    fieldset_attributes = html.merge(
+      disabled: disabled || nil,
+      class: [("disabled:pointer-events-none disabled:opacity-50" if disabled), classes, html[:class]].compact.join(" ").presence,
+      data: data.merge(extra_data)
+    ).compact
+
+    # Each icon fills up to the checked one, and up to the hovered one on hover.
+    fill_classes = "[--star-fill:0] group-has-checked/rating:[--star-fill:1] peer-has-checked:[--star-fill:0] " \
+                   "group-hover/rating:[--star-fill:1]! peer-hover:[--star-fill:0]!"
+    focus_classes = "has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-neutral-600 " \
+                    "dark:has-focus-visible:outline-neutral-200"
+    scale_classes = "transition-transform duration-150 ease-out motion-safe:group-hover/star:scale-110 motion-safe:group-active/star:scale-105"
+
+    selected_option = options.find { |option| option[:checked] }
+    selection_text = selected_option ? (selected_option[:label] || selected_option[:text]) : placeholder
+  end
+%>
+<% if readonly %>
+  <% stars = capture do %>
+    <%= tag.div(**stars_attributes) do %>
+      <% fill_widths.each do |width| %>
+        <span class="relative block <%= icon_size %>">
+          <%= tag.svg(**svg_attributes, class: "#{icon_size} #{empty_color}") { tag.path(d: icon_path) } %>
+          <span class="absolute inset-y-0 start-0 overflow-hidden" style="width: <%= width %>%">
+            <%= tag.svg(**svg_attributes, class: "#{icon_size} max-w-none #{fill_color}") { tag.path(d: icon_path) } %>
+          </span>
+        </span>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if wrapped %>
+    <%= tag.div(**html.merge(class: ["flex items-center gap-2", classes, html[:class]].compact.join(" "))) do %>
+      <%= stars %>
+      <% if show_value %><span class="text-sm font-semibold text-neutral-900 tabular-nums dark:text-white"><%= display_value %></span><% end %>
+      <%= content %>
+    <% end %>
+  <% else %>
+    <%= stars %>
+  <% end %>
+<% else %>
+  <%= tag.fieldset(**fieldset_attributes) do %>
+    <legend class="<%= hide_legend ? "sr-only" : "mb-2 text-sm font-medium text-neutral-900 dark:text-neutral-100" %>"><%= legend %></legend>
+    <% icons_markup = capture do %>
+      <div class="group/rating flex w-fit">
+        <%# Sent when the rating is cleared, so the param is never missing %>
+        <input type="hidden" name="<%= name %>" value="">
+        <% options.each do |option| %>
+          <label class="<%= half ? "peer relative cursor-pointer py-0.5 #{option[:left] ? "rounded-l-md pl-0.5" : "rounded-r-md pr-0.5"} #{fill_classes} #{focus_classes}" : "peer group/star relative cursor-pointer rounded-md p-0.5 #{fill_classes} #{focus_classes}" %>">
+            <%= tag.input(**{ type: "radio", name: name, value: option[:value], class: "sr-only", checked: option[:checked] || nil,
+                              required: required || nil, data: (option[:label] ? { rating_label: option[:label] } : {}) }.compact) %>
+            <span class="sr-only"><%= option[:text] %></span>
+            <% svg_classes = half ? [icon_size, (shift unless option[:left])].compact.join(" ") : "#{icon_size} #{scale_classes}" %>
+            <% svg = tag.svg(**svg_attributes, class: svg_classes) do %>
+              <path class="<%= empty_color %>" d="<%= icon_path %>"></path>
+              <path class="<%= fill_color %> opacity-(--star-fill)" d="<%= icon_path %>"></path>
+            <% end %>
+            <% if half %>
+              <span class="block overflow-hidden <%= half_width %>"><%= svg %></span>
+            <% else %>
+              <%= svg %>
+            <% end %>
+          </label>
+        <% end %>
+      </div>
+    <% end %>
+    <% if show_selection %>
+      <div class="flex items-center gap-3">
+        <%= icons_markup %>
+        <span data-rating-target="label" class="text-sm text-neutral-500 dark:text-neutral-400" aria-hidden="true"><%= selection_text %></span>
+      </div>
+    <% else %>
+      <%= icons_markup %>
+    <% end %>
+  <% end %>
+<% end %>

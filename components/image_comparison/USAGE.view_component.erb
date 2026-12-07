@@ -1,0 +1,79 @@
+<!-- Keep examples in sync with app/views/shared/components/image_comparison/USAGE.erb -->
+<% reef = "https://images.unsplash.com/photo-1682695796497-31a44224d6d6?w=1400&h=933&fit=crop&auto=format&q=80" %>
+<% desert = "https://images.unsplash.com/photo-1682687218608-5e2522b04673?w=1400&h=933&fit=crop&auto=format&q=80" %>
+<% diver = "https://images.unsplash.com/photo-1682687982298-c7514a167088?w=800&h=1000&fit=crop&auto=format&q=80" %>
+<% canyon = "https://images.unsplash.com/photo-1682695794816-7b9da18ed470?w=1400&h=788&fit=crop&auto=format&q=80" %>
+<div class="flex flex-col gap-10">
+<%# ── 1. Basic: both alts are required. Here both sides are the same photo, the before one in grayscale.
+     `hint: true` nudges the handle once when the slider first scrolls into view.
+     With Active Storage: before_src: url_for(@post.before_photo), after_src: url_for(@post.after_photo) %>
+<div class="mx-auto w-full max-w-2xl">
+  <%= render ImageComparison::Component.new(
+    before_src: reef, before_alt: "Iceberg above a coral reef, in black and white",
+    after_src: reef, after_alt: "Iceberg above a coral reef, in color",
+    before_image_classes: "grayscale", hint: true
+  ) %>
+</div>
+
+<%# ── 2. Labels: a badge on each side that the divider covers as it passes. They also name the sides
+     for screen readers ("60% before, 40% after") and the slider ("Before and after comparison"). %>
+<div class="mx-auto w-full max-w-2xl">
+  <%= render ImageComparison::Component.new(
+    before_src: desert, before_alt: "Desert rock formation at sunset, unedited",
+    after_src: desert, after_alt: "Desert rock formation at sunset, edited",
+    before_label: "Before", after_label: "After",
+    before_image_classes: "brightness-105 contrast-75 saturate-50"
+  ) %>
+</div>
+
+<%# ── 3. Vertical: compare top and bottom. The page still scrolls sideways across it on touch. %>
+<div class="mx-auto w-full max-w-sm">
+  <%= render ImageComparison::Component.new(
+    before_src: diver, before_alt: "Freediver above a coral reef, straight out of the camera",
+    after_src: diver, after_alt: "Freediver above a coral reef, color corrected",
+    orientation: :vertical, aspect: "aspect-4/5",
+    before_label: "Original", after_label: "Color corrected",
+    before_image_classes: "[filter:sepia(0.8)_hue-rotate(70deg)_contrast(0.8)_brightness(1.05)]"
+  ) %>
+</div>
+
+<%# ── 4. Hover to compare with a slim grip: the divider follows the mouse; touch still taps and drags.
+     The grip has no ring, so the focus ring goes on the frame. %>
+<div class="mx-auto w-full max-w-2xl">
+  <%= render ImageComparison::Component.new(
+    before_src: canyon, before_alt: "Hiker in a sandstone canyon, low resolution",
+    after_src: canyon, after_alt: "Hiker in a sandstone canyon, enhanced",
+    hover: true, handle: :grip, aspect: "aspect-video",
+    before_label: "480p", after_label: "4K", aria_label: "Original and enhanced photo comparison",
+    before_image_classes: "scale-105 blur-[2px] saturate-75"
+  ) %>
+</div>
+
+<%# ── 5. Start position, arrow key step and the change event: `image-comparison:change` fires once per
+     interaction with event.detail.position. Width and height reserve space before the images load. %>
+<div class="mx-auto w-full max-w-2xl">
+  <%= render ImageComparison::Component.new(
+    before_src: reef, before_alt: "Iceberg above a coral reef, in black and white",
+    after_src: reef, after_alt: "Iceberg above a coral reef, in color",
+    position: 30, step: 5, before_image_classes: "grayscale",
+    image_options: { width: 1400, height: 933 },
+    html: { id: "reef-comparison", data: { action: "image-comparison:change->analytics#track" } }
+  ) %>
+</div>
+
+<%# ── 6. Your own media: pass any image (an Active Storage variant, a <picture>…) as before / after content.
+     Give it "pointer-events-none absolute inset-0 size-full object-cover" so it fills the frame.
+     With Active Storage: image_tag(@post.before_photo.variant(resize_to_fill: [1400, 933]), alt: "…", class: "…") %>
+<div class="mx-auto w-full max-w-2xl">
+  <%= render ImageComparison::Component.new(before_label: "Before", after_label: "After", rounded: "rounded-2xl") do |comparison| %>
+    <% comparison.with_before do %>
+      <%= image_tag desert, alt: "Desert rock formation at sunset, unedited", draggable: false, loading: "lazy",
+            class: "pointer-events-none absolute inset-0 size-full object-cover sepia" %>
+    <% end %>
+    <% comparison.with_after do %>
+      <%= image_tag desert, alt: "Desert rock formation at sunset, edited", draggable: false, loading: "lazy",
+            class: "pointer-events-none absolute inset-0 size-full object-cover" %>
+    <% end %>
+  <% end %>
+</div>
+</div>

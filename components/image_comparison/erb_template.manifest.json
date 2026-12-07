@@ -1,0 +1,11 @@
+{
+  "component": "image_comparison",
+  "implementation": "erb_template",
+  "files": [
+    {
+      "path": "image_comparison/_image_comparison.html.erb",
+      "relative_path": "_image_comparison.html.erb",
+      "checksum": "9ac2c16612d370c9cb7b5049b6027907651822957745001eb6752d68a1832219"
+    }
+  ]
+}
