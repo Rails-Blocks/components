@@ -1714,17 +1714,23 @@ export default class extends Controller {
     else this.input.setAttribute("inputmode", this.originalInputMode);
   }
 
+  // Locks the element whose overflow drives the page scroll. That's <body> while <html> keeps
+  // overflow: visible (body's overflow then applies to the window): setting <html> instead would
+  // turn <body> into its own scroll box and unstick sticky headers.
   _lockScroll() {
     if (this.scrollLocked) return;
     this.scrollLocked = true;
-    this.previousOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
+    const html = document.documentElement;
+    this.scrollLockElement = getComputedStyle(html).overflow === "visible" ? document.body : html;
+    this.previousOverflow = this.scrollLockElement.style.overflow;
+    this.scrollLockElement.style.overflow = "hidden";
   }
 
   _unlockScroll() {
     if (!this.scrollLocked) return;
     this.scrollLocked = false;
-    document.documentElement.style.overflow = this.previousOverflow;
+    this.scrollLockElement.style.overflow = this.previousOverflow;
+    this.scrollLockElement = null;
   }
 
   // Drag the header down to dismiss

@@ -24,7 +24,7 @@ Load server-rendered records in small batches when the user reaches the end of a
 Add Pagy to your Gemfile:
 
 ```ruby
-gem "pagy", "~> 43.5.6"
+gem "pagy", "~> 43.8.9"
 ```
 
 Include Pagy in the controller where the feed is loaded:
